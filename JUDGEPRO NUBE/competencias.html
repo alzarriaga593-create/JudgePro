@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JudgePro - Mis Competencias</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#F6F7F9;padding:20px}
+  .top-logo{text-align:left;margin-bottom:6px}
+  .top-logo img{width:170px;max-width:48vw;height:auto;display:block}
+  @media(max-width:480px){ .top-logo img{width:130px} }
+  .container{max-width:900px;margin:0 auto;text-align:center}
+  h1{font-size:24px;font-weight:900;margin:10px 0 6px;color:#0B1A2E;letter-spacing:1px}
+  .sub{font-size:12px;color:#6B7280;margin-bottom:20px}
+  .btnNueva{width:100%;padding:15px;font-size:16px;font-weight:900;background:#00ABE8;color:#fff;border:none;border-radius:999px;cursor:pointer;margin-bottom:18px}
+  .card{background:#fff;border-radius:20px;padding:18px;text-align:left;box-shadow:0 10px 30px rgba(11,26,46,.08);margin-bottom:14px;border:2px solid transparent}
+  .card.activa{border-color:#22C55E;background:#F0FDF4}
+  .card.finalizada{opacity:.75}
+  .filaTop{display:flex;justify-content:space-between;gap:10px;align-items:start}
+  .card h2{font-size:17px;color:#0B1A2E;line-height:1.3}
+  .card p{font-size:12px;color:#6B7280;margin-top:4px;line-height:1.5}
+  .badge{font-size:11px;font-weight:900;padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .badgeActiva{background:#22C55E;color:#fff}
+  .badgeFin{background:#6B7280;color:#fff}
+  .badgePausa{background:#F59E0B;color:#fff}
+  .gridBtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+  @media(max-width:600px){ .gridBtn{grid-template-columns:1fr} }
+  .btn{padding:11px;border:none;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer}
+  .btnEntrar{background:#0B1A2E;color:#fff}
+  .btnFin{background:#F59E0B;color:#fff}
+  .btnActivar{background:#22C55E;color:#fff}
+  .btnBorrar{background:#E53E3E;color:#fff}
+  .vacio{background:#fff;border:2px dashed #E5E7EB;border-radius:20px;padding:30px;text-align:center;color:#9CA3AF;font-size:13px;line-height:1.6}
+  .footer{margin-top:20px;text-align:center;color:#6B7280;font-size:12px}
+  .footer b{color:#0B1A2E}
+</style>
+</head>
+<body>
+<div class="top-logo"><img src="logo.png" alt="JudgePro" onerror="this.style.display='none'"></div>
+<div class="container">
+  <h1>MIS COMPETENCIAS</h1>
+  <div class="sub">Aquí guardas todas tus competencias. Solo 1 puede estar ACTIVA a la vez.</div>
+  <button class="btnNueva" onclick="crearNueva()">＋ NUEVA COMPETENCIA</button>
+  <div id="lista"></div>
+  <div class="footer">Desarrollado por <b>Fernando A. Arriaga</b> creador y propietario.<br>© 2026 JudgePro - Todos los derechos reservados</div>
+</div>
+<script>
+// === FLUJO CORRECTO: INDEX -> COMPETENCIAS -> CONFIGURACION -> PESAJE ===
+// Cada competencia es un mundo. Competencias solo crea y entra a su mundo.
+// === LISTA DE COMPETENCIAS - SE GUARDA EN localStorage ===
+function getCompetencias(){ return JSON.parse(localStorage.getItem('judgepro_competencias') || '[]'); }
+function setCompetencias(arr){ localStorage.setItem('judgepro_competencias', JSON.stringify(arr)); }
+
+// === NUEVO, FER: ENCERAR MODO - ES LO MISMO QUE HACIA "VOLVER A CATEGORIAS" ===
+// Cuando creas o entras a una competencia, el juez debe arrancar en CATEGORIAS, en cero.
+// Antes esto no se borraba y el ABSOLUTO quedaba pegado del evento anterior.
+// Ahora se encera solo, para que el juez no tenga que acordarse de nada.
+function encerarModoACategorias(){
+  // 1. Modo principal en CATEGORIA
+  localStorage.setItem('bw_modo_votacion', 'CATEGORIA');
+  localStorage.setItem('modo_votacion', 'CATEGORIA');
+  localStorage.setItem('judgepro_modo_votacion', 'CATEGORIA');
+  localStorage.setItem('judgepro_testigo_modo', 'CATEGORIA');
+
+  // 2. Borra cualquier absoluto activo que haya quedado pegado
+  var clavesAbsoluto = [
+    'bw_tarima_absoluto_activa',
+    'bw_absoluto_activo',
+    'bw_absolutos_activo',
+    'judgepro_absoluto_activo',
+    'judgepro_modo_absoluto',
+    'bw_modo_absoluto',
+    'bw_tarima_absoluto',
+    'bw_absoluto_en_curso'
+  ];
+  clavesAbsoluto.forEach(function(k){ localStorage.removeItem(k); });
+
+  // 3. Limpia tarima y votos del modo anterior, para que no se mezclen
+  localStorage.removeItem('bw_tarima_activa');
+  localStorage.removeItem('bw_puntuacion_activa');
+  localStorage.removeItem('afpp_vot');
+  localStorage.removeItem('afpp_atl');
+}
+
+function render(){
+  const lista = document.getElementById('lista');
+  const comps = getCompetencias();
+  if(comps.length === 0){
+    lista.innerHTML = '<div class="vacio">Aún no tienes competencias.<br>Pulsa “＋ NUEVA COMPETENCIA” para crear la primera, Fer.</div>';
+    return;
+  }
+  lista.innerHTML = comps.map((c,i)=>{
+    const estado = c.estado || 'ACTIVA';
+    const clase = estado === 'ACTIVA' ? 'activa' : 'finalizada';
+    const badge = estado === 'ACTIVA' ? '<span class="badge badgeActiva">🟢 ACTIVA</span>' : '<span class="badge badgeFin">⚫ FINALIZADA</span>';
+    const nombreMostrar = c.nombre ? c.nombre : 'Competencia sin nombre - Configúrala';
+    const lugarMostrar = c.lugar || c.ciudad || 'Sin lugar todavía';
+    return `<div class="card ${clase}">
+      <div class="filaTop"><div><h2>${nombreMostrar}</h2><p>📍 ${lugarMostrar}<br>📅 ${c.fecha || 'Sin fecha'} • 🏆 ${c.tipo || 'Sin tipo'} • ${c.modo === 'AUTOMATICO' ? '🤖 Automático' : '✋ Manual'} • 👨‍⚖️ ${c.jueces ? c.jueces.length : 0} jueces</p></div>${badge}</div>
+      <div class="gridBtn">
+        <button class="btn btnEntrar" onclick="entrar(${i})">➜ ENTRAR A COMPETENCIA</button>
+        ${estado === 'ACTIVA' ? `<button class="btn btnFin" onclick="finalizar(${i})">⏸ FINALIZAR</button>` : `<button class="btn btnActivar" onclick="activar(${i})">▶ ACTIVAR</button>`}
+        <button class="btn btnBorrar" onclick="borrar(${i})">🗑 BORRAR</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+// === NUEVA: Se crea y se guarda AUTOMATICO, y te manda a su Configuracion ===
+function crearNueva(){
+  const comps = getCompetencias();
+  // Solo 1 activa. Las demás se ponen finalizadas.
+  comps.forEach(x => x.estado = 'FINALIZADA');
+  const nueva = {
+    id: 'comp_' + Date.now(),
+    nombre: '',
+    lugar: '',
+    tipo: '',
+    fecha: '',
+    ciudad: '',
+    modo: 'MANUAL',
+    numJueces: '5',
+    jueces: [],
+    estado: 'ACTIVA',
+    creada: new Date().toISOString()
+  };
+  comps.unshift(nueva);
+  setCompetencias(comps);
+  // Se carga como competencia actual para que configuracion la edite
+  localStorage.setItem('easy_competencia', JSON.stringify(nueva));
+  localStorage.setItem('judgepro_modo_competencia', 'MANUAL');
+  localStorage.setItem('judgepro_modo_master', 'MANUAL');
+  localStorage.setItem('judgepro_jueces', JSON.stringify([]));
+  localStorage.setItem('judgepro_competencia_activa_id', nueva.id);
+  // === ARREGLO FER: Al crear nueva, encera el modo a CATEGORIA automaticamente ===
+  encerarModoACategorias();
+  // FLUJO: Competencias -> Configuracion de ESA competencia
+  window.location.href = 'configuracion.html?editar=' + nueva.id;
+}
+function entrar(i){
+  const comps = getCompetencias();
+  const c = comps[i];
+  // Esta queda como ACTIVA, las demás FINALIZADA
+  comps.forEach((x,idx)=> x.estado = (idx === i ? 'ACTIVA' : 'FINALIZADA'));
+  comps[i].estado = 'ACTIVA';
+  setCompetencias(comps);
+  localStorage.setItem('easy_competencia', JSON.stringify(comps[i]));
+  localStorage.setItem('judgepro_modo_competencia', comps[i].modo || 'MANUAL');
+  localStorage.setItem('judgepro_modo_master', comps[i].modo || 'MANUAL');
+  localStorage.setItem('judgepro_jueces', JSON.stringify(comps[i].jueces || []));
+  localStorage.setItem('judgepro_competencia_activa_id', comps[i].id);
+  // === ARREGLO FER: Al entrar a una competencia, tambien encera a CATEGORIA ===
+  // Asi si vienes de un Absoluto anterior, no se queda pegado.
+  encerarModoACategorias();
+  // FLUJO: Competencias -> Configuracion de ESA competencia -> Pesaje
+  window.location.href = 'configuracion.html?editar=' + comps[i].id;
+}
+function activar(i){
+  if(!confirm('¿Activar esta competencia?\n\nLa competencia que estaba ACTIVA se va a poner como FINALIZADA.')) return;
+  entrar(i);
+}
+function finalizar(i){
+  const comps = getCompetencias();
+  comps[i].estado = 'FINALIZADA';
+  setCompetencias(comps);
+  render();
+}
+function borrar(i){
+  const comps = getCompetencias();
+  if(!confirm('¿Borrar "' + (comps[i].nombre || 'esta competencia') + '"?\n\nSe borra de la lista. No se puede recuperar.')) return;
+  // === PARCHE: Borrar tambien todo lo de ESA competencia, no solo la lista ===
+  // Antes solo borraba la lista y el pesaje viejo quedaba guardado.
+  // Ahora borra: pesaje, numeros, modalidades extra, categorias extra, tarima, votos, absolutos.
+  // NO borra bw_base_datos. Esa es historial y NO se toca.
+  var idBorrar = comps[i].id;
+  if(idBorrar){
+    var claves = ['bw_pesaje','judgepro_numeros_pesaje','bw_pesaje_numero','bw_modalidades_extra','bw_categorias_extra','afpp_atl','afpp_vot','bw_tarima_activa','bw_puntuacion_activa','bw_absolutos','bw_master_encerado','judgepro_jueces_tarima','bw_categorias','bw_tarima'];
+    claves.forEach(function(k){ localStorage.removeItem(k + '__' + idBorrar); });
+    // Si era la activa, limpia la activa para que no siga apuntando a una borrada
+    if(localStorage.getItem('judgepro_competencia_activa_id') === idBorrar){
+      localStorage.removeItem('judgepro_competencia_activa_id');
+      localStorage.removeItem('easy_competencia');
+    }
+  }
+  // === ARREGLO FER: Al borrar, tambien encera el modo a CATEGORIA ===
+  encerarModoACategorias();
+  comps.splice(i,1);
+  setCompetencias(comps);
+  render();
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PESAJE - JudgePro</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',Arial,sans-serif}
+body{background:#F6F7F9;color:#0B1A2E;padding:20px}
+.top-logo{text-align:left;margin-bottom:6px}
+.top-logo img{width:170px;max-width:48vw;height:auto;display:block}
+@media(max-width:480px){ .top-logo img{width:130px} }
+.headerCard{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 10px 30px rgba(11,26,46,.08);text-align:center;margin-bottom:14px}
+.headerCard h1{font-family:'Manrope',sans-serif;font-weight:800;font-size:26px;color:#0B1A2E}
+.headerCard h1 span{color:#00ABE8}
+.subHeader{font-size:12px;color:#6B7280;margin-top:6px;letter-spacing:1px;text-transform:uppercase}
+.footerPesaje{text-align:center;padding:20px 10px;color:#6B7280;font-size:12px;line-height:1.6}
+.btn{padding:12px 18px;font-weight:800;font-size:13px;border:none;border-radius:999px;cursor:pointer;color:#fff}
+.btnCrear{background:#00ABE8} .btnEditar{background:#F59E0B} .btnEliminar{background:#E53E3E} .btnCargar{background:#8B5CF6} .btnImportar{background:#06B6D4} .btnExportar{background:#22C55E} .btnImprimir{background:#334155} .btnCopiar{background:#38BDF8} .btnVolver{background:#fff !important;color:#0B1A2E !important;border:1px solid #E5E7EB !important}
+.btnGuardarBig{width:100%;padding:15px;font-size:16px;font-weight:900;background:#00ABE8;color:#fff;border:none;border-radius:999px;cursor:pointer;font-family:'Manrope',sans-serif}
+.btns{display:flex;flex-wrap:nowrap;gap:8px;justify-content:space-between;align-items:center;background:#0B1A2E;border-radius:999px;padding:8px;box-shadow:0 10px 30px rgba(11,26,46,.25);margin-bottom:10px;width:100%;overflow:hidden}
+.btns .btn{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .15s ease, box-shadow .15s ease, outline .15s ease}
+.btns .btn:active{transform:scale(.96)}
+.btns .btn.btnActivo{outline:2px solid #fff;outline-offset:2px;transform:translateY(-2px) scale(1.03)}
+.btnExportar.btnActivo{box-shadow:0 0 0 2px #fff, 0 0 22px #22C55E}
+.btnEditar.btnActivo{box-shadow:0 0 0 2px #fff, 0 0 22px #F59E0B}
+.btnCargar.btnActivo{box-shadow:0 0 0 2px #fff, 0 0 22px #8B5CF6}
+.btnEliminar.btnActivo{box-shadow:0 0 0 2px #fff, 0 0 22px #E53E3E}
+.btnVolver.btnActivo{box-shadow:0 0 0 2px #00ABE8, 0 0 22px #fff}
+.btnCrear.btnActivo{box-shadow:0 0 0 2px #fff, 0 0 22px #00ABE8}
+.grupoAcciones,.grupoNavegacion{display:contents}
+@media(max-width:900px){ .btns{overflow-x:auto;scrollbar-width:thin} .btns .btn{flex:0 0 auto;min-width:118px} }
+.btnAuditar{width:100%;padding:13px;font-size:13px;font-weight:900;background:#8B5CF6;color:#fff;border:none;border-radius:999px;cursor:pointer;font-family:'Manrope',sans-serif;margin-bottom:14px;box-shadow:0 8px 20px rgba(139,92,246,.35)}
+.btnAuditar.btnActivo{outline:2px solid #0B1A2E;outline-offset:2px;box-shadow:0 0 22px #8B5CF6}
+#panelAuditoria{display:none;background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(11,26,46,.08);margin-bottom:14px;border-left:6px solid #8B5CF6}
+#panelAuditoria h3{font-family:'Manrope',sans-serif;font-weight:800;font-size:16px;margin-bottom:6px}
+#panelAuditoria .resumen{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800}
+.chipOk{background:#DCFCE7;color:#166534} .chipRojo{background:#FEE2E2;color:#991B1B} .chipAmarillo{background:#FEF3C7;color:#92400E} .chipMorado{background:#EDE9FE;color:#5B21B6}
+.problema{border:1px solid #FECACA;background:#FEF2F2;border-radius:14px;padding:12px;margin:8px 0;font-size:13px;line-height:1.5}
+.problema.warn2{border-color:#FDE68A;background:#FFFBEB}
+.problema b{color:#991B1B} .problema.warn2 b{color:#92400E}
+.layout{display:flex;gap:14px;align-items:flex-start}
+@media(max-width:900px){ .layout{flex-direction:column} body{padding:12px} }
+.form{flex:1.15;background:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(11,26,46,.08);min-width:0}
+.colDerecha{flex:1;min-width:0}
+.form input,.form select{width:100%;padding:12px;margin:5px 0;font-size:14px;border-radius:12px;border:1px solid #E5E7EB;background:#F6F7F9;color:#0B1A2E;outline:none}
+.form input:focus,.form select:focus{border-color:#00ABE8;background:#fff}
+#formCampos{display:flex;flex-direction:column}
+@media(min-width:900px){ #formCampos{display:grid;grid-template-columns:1fr 1fr;gap:8px} }
+.campoMovable{position:relative;border:1px dashed #E5E7EB;border-radius:12px;margin:3px 0;padding:2px;background:#fff;overflow:hidden}
+.campoMovable .dragHandle{position:absolute;left:0;top:50%;transform:translateY(-50%);cursor:grab;color:#9CA3AF;padding:6px;z-index:2}
+.campoMovable .inner{margin-left:22px}
+.sortable-ghost{opacity:.2} .sortable-chosen{border-color:#00ABE8 !important}
+#alertaPeso{padding:10px;border-radius:12px;margin:5px 0;font-weight:700;display:none;text-align:center;font-size:13px}
+.ok{background:#DCFCE7;color:#166534} .error{background:#FEE2E2;color:#991B1B} .warn{background:#FEF3C7;color:#92400E}
+.btnEspecial{width:100%;padding:11px !important;font-size:12px !important;font-weight:800 !important;border-radius:999px !important;border:none !important;cursor:pointer;color:#fff !important;margin-top:8px}
+.btnModalidad{background:#06B6D4 !important} .btnDivision{background:#F59E0B !important} .btnBorrarMini{background:#E53E3E !important}
+#alertaHistorial{display:none;background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;border-radius:12px;padding:12px;margin:8px 0;font-size:13px;line-height:1.5;text-align:left}
+#alertaHistorial b{color:#991B1B} #alertaHistorial .tituloAlerta{font-size:14px;font-weight:800}
+.cardLista{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(11,26,46,.08)}
+.cardLista .headDark{background:#334155;color:#fff;padding:14px 16px;font-family:'Manrope',sans-serif;font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+.cardLista .headBlue{background:#00ABE8;color:#fff;padding:12px 16px;font-family:'Manrope',sans-serif;font-weight:800;font-size:14px}
+.atleta{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #F3F4F6;align-items:center}
+.atleta:last-child{border-bottom:none}
+.numeroBadge{background:#00ABE8;color:#fff;padding:4px 8px;border-radius:999px;font-weight:800;font-size:12px}
+.badgeAcreditado{background:#DCFCE7;color:#166534;padding:4px 10px;border-radius:999px;font-weight:700;font-size:11px}
+.btnMini{padding:7px 10px !important;font-size:11px !important;border-radius:999px !important;border:none !important;cursor:pointer;color:#fff !important;font-weight:800}
+#modalidad optgroup, #categoria optgroup, #division optgroup{font-family:'Manrope',sans-serif;font-weight:800;font-size:13px;background:#fff}
+#modalidad optgroup[label*="MASCULINAS - FITNESS"]{color:#00ABE8}
+#modalidad optgroup[label*="MASCULINAS - FISICOCULTURISMO"]{color:#E53E3E}
+#modalidad optgroup[label*="FEMENINAS - FITNESS"]{color:#8B5CF6}
+#modalidad optgroup[label*="FEMENINAS - FISICOCULTURISMO"]{color:#F59E0B}
+#modalidad optgroup[label*="INFANTILES"]{color:#06B6D4}
+#modalidad optgroup[label*="INCLUSIVO"]{color:#22C55E}
+#modalidad option, #categoria option, #division option{color:#0B1A2E;background:#fff}
+#categoria optgroup[label*="MASTER"], #division optgroup[label*="CLASSIC"]{color:#00ABE8}
+#categoria optgroup[label*="INFANTIL"], #division optgroup[label*="COREOGRAFICO"]{color:#06B6D4}
+#division optgroup[label*="BIKINI"]{color:#8B5CF6}
+#division optgroup[label*="BODYBUILDING"]{color:#E53E3E}
+#division optgroup[label*="INCLUSIVO"]{color:#22C55E}
+#modalidad{border-left:5px solid #00ABE8}
+#categoria{border-left:5px solid #F59E0B}
+#division{border-left:5px solid #22C55E}
+</style></head><body>
+<div class="top-logo"><img src="logo.png" alt="JudgePro" onerror="this.style.display='none'"></div>
+<div class="headerCard"><h1>PESAJE <span id="tituloEvento">MR QUITO</span></h1><div class="subHeader" id="subHeaderDinamico">CALDERON • LOCAL / OPEN • 2026 • JudgePro</div></div>
+<div class="btns">
+    <button class="btn btnExportar" onclick="exportar()">⬇ Exportar</button>
+    <button class="btn btnEditar" onclick="irAConfiguracion()">✏️ Editar</button>
+    <button class="btn btnCargar" onclick="document.getElementById('inputXLS').click()">☁️ Cargar XLS</button>
+    <button class="btn btnEliminar" onclick="eliminarPesaje()">🗑 ELIMINAR</button>
+    <button class="btn btnVolver" onclick="location.href='competencias.html'">← VOLVER</button>
+    <button class="btn btnCrear" onclick="location.href='categorias.html'">CATEGORIAS →</button>
+  <input type="file" id="inputXLS" accept=".xls,.xlsx,.csv" style="display:none" onchange="cargarMasivo(event)">
+</div>
+<button class="btnAuditar" onclick="auditarPesaje(true)">🔍 AUDITAR TODO EL PESAJE - DIVISION + NOVATO vs CLASIFICADO</button>
+<div id="panelAuditoria"></div>
+<div class="layout">
+<div class="form" id="formPesaje">
+  <div id="formCampos">
+    <div class="campoMovable" data-id="numero"><div class="dragHandle">↕</div><div class="inner"><input id="numero" type="number" placeholder="NUMERO DEL COMPETIDOR - Ej: 01"></div></div>
+    <div class="campoMovable" data-id="nombre"><div class="dragHandle">↕</div><div class="inner"><input id="nombre" placeholder="NOMBRE COMPLETO ATLETA"></div></div>
+    <div class="campoMovable" data-id="gym"><div class="dragHandle">↕</div><div class="inner"><input id="gym" placeholder="GYM / EQUIPO AL QUE REPRESENTA"></div></div>
+    <div class="campoMovable" data-id="cedula"><div class="dragHandle">↕</div><div class="inner"><input id="cedula" placeholder="CEDULA" oninput="buscarPorCedula()"></div></div>
+    <div class="campoMovable" data-id="edad"><div class="dragHandle">↕</div><div class="inner"><div style="display:flex;gap:8px"><input id="edad" type="number" placeholder="EDAD" style="flex:0 0 32%"><input id="fechaNac" type="date" placeholder="FECHA NAC." oninput="alCambiarFechaNac()" style="flex:1" title="FECHA NAC."></div></div></div>
+    <div class="campoMovable" data-id="peso_talla"><div class="dragHandle">↕</div><div class="inner"><div style="display:flex;gap:8px"><input id="peso" type="number" placeholder="PESO kg" oninput="validarClassic()" style="flex:1"><input id="talla" type="number" placeholder="TALLA cm" oninput="validarClassic()" style="flex:1"></div></div></div>
+    <div class="campoMovable" data-id="alerta"><div class="dragHandle" style="display:none"></div><div class="inner"><div id="alertaPeso"></div></div></div>
+    <div class="campoMovable" data-id="modalidad"><div class="dragHandle">↕</div><div class="inner"><select id="modalidad" onchange="validarClassic()"><option value="">MODALIDAD</option><optgroup label="MASCULINAS - FITNESS"><option>Men's Fit</option><option>Men's Physique</option><option>Muscular Men's Physique</option><option>Men's Fitness</option></optgroup><optgroup label="MASCULINAS - FISICOCULTURISMO"><option>Games Classic Bodybuilding</option><option>Classic Bodybuilding (CULTURISMO CLASICO)</option><option>Classic Physique</option><option>Bodybuilding (FISICOCULTURISMO)</option></optgroup><optgroup label="FEMENINAS - FITNESS"><option>Fit & Beauty</option><option>Fit Model</option><option>Bikini Fitness</option><option>Wellness Fitness</option><option>Artistic Fitness</option><option>Acrobatic Fitness</option></optgroup><optgroup label="FEMENINAS - FISICOCULTURISMO"><option>BodyFitness</option><option>Women's Physique</option><option>Women's Wellness</option></optgroup><optgroup label="INFANTILES / FITNESS COREOGRAFICO"><option>Infantil Fitness - Hasta 9 años</option><option>Infantil Fitness - Hasta 12 años</option><option>Infantil Fitness - Hasta 15 años</option><option>Fitness Coreográfico Infantil</option><option>Fitness Coreográfico Junior</option><option>Fitness Coreográfico Senior</option><option>Fitness Coreográfico Master</option></optgroup><optgroup label="INCLUSIVO / ADAPTADO"><option>Fisicoculturismo Silla de Ruedas</option><option>Fitness Silla de Ruedas</option><option>Discapacidad Intelectual</option><option>Culturismo Inclusivo</option></optgroup></select></div></div>
+    <div class="campoMovable" data-id="categoria"><div class="dragHandle">↕</div><div class="inner"><select id="categoria"><option value="">CATEGORIA</option><option>Sub Junior 15-20 años</option><option>Junior 21-23 años</option><option>Senior</option><option>Master I H 40-44</option><option>Master II H 45-49</option><option>Master III H 50-54</option><option>Master IV H 55-59</option><option>Master V H +60</option><option>Master I M 35-39</option><option>Master II M 40-44</option><option>Master III M +45</option><option>Infantil 6-9 años</option><option>Infantil 10-13 años</option><option>Infantil 14-16 años</option></select></div></div>
+    <div class="campoMovable" data-id="division"><div class="dragHandle">↕</div><div class="inner"><select id="division"><option value="">DIVISION</option><optgroup label="BIKINI / WELLNESS / FITMODEL"><option>Hasta 1.60</option><option>Hasta 1.64</option><option>Hasta 1.68</option><option>Más de 1.68</option><option>Hasta 1.58 Wellness</option><option>Hasta 1.63 Wellness</option></optgroup><optgroup label="CLASSIC PHYSIQUE"><option>Classic Hasta 168cm</option><option>Classic Hasta 171cm</option><option>Classic Hasta 175cm</option><option>Classic Hasta 180cm</option><option>Classic Hasta 188cm</option><option>Classic Hasta 196cm</option><option>Classic Más de 196cm</option></optgroup><optgroup label="BODYBUILDING"><option>Hasta 70kg</option><option>Hasta 80kg</option><option>Hasta 90kg</option><option>Más de 90kg</option></optgroup><optgroup label="COREOGRAFICO / INFANTIL"><option>Coreográfico Talla Baja</option><option>Coreográfico Talla Alta</option><option>Infantil Unificada</option></optgroup><optgroup label="INCLUSIVO"><option>Silla Ruedas Unificada</option><option>Discapacidad Intelectual Unificada</option></optgroup></select></div></div>
+    <div class="campoMovable" data-id="nivel"><div class="dragHandle">↕</div><div class="inner"><select id="nivel" onchange="verificarHistorial()"><option value="" disabled selected hidden>NIVEL * OBLIGATORIO</option><option>NOVATO</option><option>CLASIFICADO</option><option>OPEN</option></select><div id="alertaHistorial"></div></div></div>
+  </div>
+  <button onclick="guardar()" id="btnGuardar" class="btnGuardarBig">GUARDAR PESAJE ✓</button>
+  <div style="margin-top:12px;border-top:1px dashed #E5E7EB;padding-top:8px">
+    <button class="btnEspecial btnModalidad" onclick="crearModalidadEspecial()">+ CREAR MODALIDAD NUEVA</button>
+    <button class="btnEspecial btnCrear" onclick="crearCategoriaEspecial()">+ CREAR CATEGORIA NUEVA</button>
+    <button class="btnEspecial btnDivision" onclick="crearDivisionEspecial()">+ CREAR DIVISION NUEVA</button>
+    <button class="btnEspecial btnBorrarMini" onclick="borrarModalidad()">🗑 BORRAR MODALIDAD</button>
+    <button class="btnEspecial btnBorrarMini" onclick="borrarCategoria()">🗑 BORRAR CATEGORIA</button>
+    <button class="btnEspecial btnBorrarMini" onclick="borrarDivision()">🗑 BORRAR DIVISION</button>
+  </div>
+</div>
+<div class="colDerecha"><div class="cardLista"><div class="headDark">ATLETAS PESADOS HOY</div><div class="headBlue">TOTAL: <span id="total">0</span></div><div id="listaAtletas"></div></div></div>
+</div>
+<div class="footerPesaje">Desarrollado por <b>Fernando A. Arriaga</b> creador y propietario.<br>© 2026 JudgePro - Todos los derechos reservados<br>Contacto: 0987144752 - alzarriaga593@gmail.com</div>
+<script>
+document.querySelectorAll('.btns .btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.btns .btn').forEach(function(x){ x.classList.remove('btnActivo'); });
+    b.classList.add('btnActivo');
+  });
+});
+document.querySelector('.btnAuditar').addEventListener('click', function(){ document.querySelector('.btnAuditar').classList.add('btnActivo'); });
+// === PARCHE - CADA COMPETENCIA CON SU PROPIO PESAJE ===
+function getCompetenciaActivaId(){ return localStorage.getItem('judgepro_competencia_activa_id') || ''; }
+function clavePorComp(k){ var id = getCompetenciaActivaId(); return id ? k + '__' + id : k; }
+function leerPorComp(k){
+  try{
+    var id = getCompetenciaActivaId();
+    if(id){
+      return localStorage.getItem(k + '__' + id);
+    }
+    return localStorage.getItem(k);
+  }catch(e){ return null; }
+}
+function guardarPorComp(k, valor){
+  try{
+    var id = getCompetenciaActivaId();
+    if(id){
+      localStorage.setItem(k + '__' + id, valor);
+      return;
+    }
+    localStorage.setItem(k, valor);
+  }catch(e){}
+}
+function borrarPorComp(k){
+  try{
+    var id = getCompetenciaActivaId();
+    if(id) localStorage.removeItem(k + '__' + id);
+  }catch(e){}
+}
+function irAConfiguracion(){ const id = getCompetenciaActivaId(); window.location.href = id ? 'configuracion.html?editar=' + id : 'configuracion.html'; }
+function eliminarPesaje(){
+  if(atletas.length === 0){ alert('No hay atletas en pesaje para borrar.'); return; }
+  if(!confirm('¿ELIMINAR TODO EL PESAJE?\n\nSe van a borrar ' + atletas.length + ' atletas de ESTA competencia.\n\nNo se puede recuperar.\n\n¿Estás seguro, Fer?')) return;
+  if(!confirm('CONFIRMA DE NUEVO:\n\n¿Borrar TODO el pesaje de ' + (document.getElementById('tituloEvento').textContent || 'esta competencia') + '?')) return;
+  atletas = []; indiceEditando = -1;
+  guardarPorComp('bw_pesaje', JSON.stringify([]));
+  guardarPorComp('judgepro_numeros_pesaje', JSON.stringify([]));
+  borrarPorComp('bw_pesaje_numero');
+  document.getElementById('numero').value = '';
+  document.getElementById('panelAuditoria').style.display='none';
+  render();
+  alert('✅ PESAJE ELIMINADO. Lista vacía. Ya puedes cargar de nuevo.');
+}
+function formatearNumero(n){
+  let num = parseInt(n);
+  if(isNaN(num) || num < 1) return '';
+  if(num > 300) return '';
+  return String(num).padStart(2, '0');
+}
+function sincronizarNumerosMaster(){
+  try{
+    atletas.forEach(function(a){ if(a.numero) a.numero = formatearNumero(a.numero) || a.numero; });
+    guardarPorComp('bw_pesaje', JSON.stringify(atletas));
+    guardarPorComp('judgepro_numeros_pesaje', JSON.stringify(atletas.map(function(a){ return {numero: a.numero||'', numeroInt: parseInt(a.numero)||0, nombre: a.nombre||'', cedula: a.cedula||'', modalidad: a.modalidad||'', categoria: a.categoria||'', division: a.division||'', nivel: a.nivel||'', id: a.id}; })));
+  }catch(e){}
+}
+function getSiguienteNumero(usados){
+  for(let n=1; n<=300; n++){
+    let f = formatearNumero(n);
+    let ya = [...usados].some(u => parseInt(u) === n);
+    if(!ya) return f;
+  }
+  return '';
+}
+// === SOLO FECHA NAC - FORMATO + EDAD AUTO ===
+function formatearFechaNac(raw){
+  try{
+    var s = String(raw==null?'':raw).trim();
+    if(!s) return '';
+    // Numero serial de Excel: 38800 = fecha
+    if(/^\d+(\.\d+)?$/.test(s)){
+      var num = parseFloat(s);
+      if(num > 20000 && num < 80000){
+        var d = new Date(Math.round((num - 25569) * 86400 * 1000));
+        if(!isNaN(d.getTime())) return String(d.getUTCDate()).padStart(2,'0') + '/' + String(d.getUTCMonth()+1).padStart(2,'0') + '/' + d.getUTCFullYear();
+      }
+      return s;
+    }
+    // YYYY-MM-DD (input date) -> DD/MM/YYYY
+    var mISO = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(mISO) return String(parseInt(mISO[3])).padStart(2,'0') + '/' + String(parseInt(mISO[2])).padStart(2,'0') + '/' + mISO[1];
+    // DD/MM/YYYY o D/M/YYYY -> DD/MM/YYYY
+    var mDMY = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+    if(mDMY) return String(parseInt(mDMY[1])).padStart(2,'0') + '/' + String(parseInt(mDMY[2])).padStart(2,'0') + '/' + mDMY[3];
+    // Fecha de JS / Excel texto
+    var d2 = new Date(s);
+    if(!isNaN(d2.getTime()) && d2.getFullYear() > 1900) return String(d2.getDate()).padStart(2,'0') + '/' + String(d2.getMonth()+1).padStart(2,'0') + '/' + d2.getFullYear();
+    return s;
+  }catch(e){ return String(raw||''); }
+}
+function fechaNacAInput(fechaStr){
+  try{
+    var f = formatearFechaNac(fechaStr);
+    var m = f.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(!m) return '';
+    return m[3] + '-' + String(parseInt(m[2])).padStart(2,'0') + '-' + String(parseInt(m[1])).padStart(2,'0');
+  }catch(e){ return ''; }
+}
+function calcEdadDesdeFecha(fechaStr){
+  try{
+    var f = formatearFechaNac(fechaStr);
+    var m = f.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(!m) return '';
+    var d = new Date(parseInt(m[3]), parseInt(m[2])-1, parseInt(m[1]));
+    if(isNaN(d.getTime())) return '';
+    var hoy = new Date(); var e = hoy.getFullYear() - d.getFullYear();
+    var mm = hoy.getMonth() - d.getMonth();
+    if(mm < 0 || (mm === 0 && hoy.getDate() < d.getDate())) e--;
+    return String(e);
+  }catch(e){ return ''; }
+}
+function alCambiarFechaNac(){
+  try{
+    var f = document.getElementById('fechaNac').value;
+    var edadEl = document.getElementById('edad');
+    if(f && !edadEl.value){
+      var e = calcEdadDesdeFecha(f);
+      if(e) edadEl.value = e;
+    }
+  }catch(e){}
+}
+// === REGLAMENTO / MANUAL - LEIDO DESDE CONFIGURACION DE COMPETENCIA ===
+function getReglamentoActivo(){
+  try{
+    let r = null;
+    let raw = localStorage.getItem('judgepro_reglamento');
+    if(raw) r = JSON.parse(raw);
+    if(!r){
+      let cfg = JSON.parse(localStorage.getItem('easy_competencia')||'{}');
+      if(cfg.reglamento) r = cfg.reglamento;
+      else if(cfg.reglamentoTipo) r = {tipo: cfg.reglamentoTipo, nombreManual: cfg.reglamentoManual || cfg.nombreManual || '', urlManual: cfg.reglamentoUrl || ''};
+    }
+    if(!r || !r.tipo) return {tipo:'IFBB_CLASSIC_PHYSIQUE', nombreManual:'IFBB Classic Physique (por defecto)', urlManual:'', activo:true};
+    if(r.activo===undefined) r.activo = true;
+    return r;
+  }catch(e){ return {tipo:'IFBB_CLASSIC_PHYSIQUE', nombreManual:'IFBB Classic Physique (por defecto)', urlManual:'', activo:true}; }
+}
+function getNombreReglamento(){
+  let r = getReglamentoActivo();
+  let base = '';
+  if(r.tipo==='IFBB_CLASSIC_PHYSIQUE') base = 'IFBB - Classic Physique';
+  else if(r.tipo==='IFBB_CLASSIC_BODYBUILDING') base = 'IFBB - Classic Bodybuilding';
+  else if(r.tipo==='NPC_CLASSIC_PHYSIQUE') base = 'NPC - Classic Physique';
+  else if(r.tipo==='PERSONALIZADO') base = 'Reglamento Personalizado' + (r.nombreManual ? ' - ' + r.nombreManual : '');
+  else base = r.nombreManual || r.tipo;
+  if(r.activo===false) base += ' • DESACTIVADO - No aplica regla';
+  return base;
+}
+function getMaxClassicIFBBPhysique(t){
+  if(t<=168) return Math.round((t-100)+4);
+  if(t<=171) return Math.round((t-100)+6);
+  if(t<=175) return Math.round((t-100)+8);
+  if(t<=180) return Math.round((t-100)+11);
+  if(t<=188) return Math.round((t-100)+13);
+  if(t<=196) return Math.round((t-100)+15);
+  return Math.round((t-100)+17);
+}
+function getMaxDesdeTabla(t, tabla){
+  for(let i=0;i<tabla.length;i++){ if(t<=tabla[i].tallaMax) return tabla[i].pesoMax; }
+  return tabla[tabla.length-1].pesoMax;
+}
+const TABLA_IFBB_CLASSIC_BODYBUILDING = [ {tallaMax:163, pesoMax:77}, {tallaMax:165, pesoMax:79}, {tallaMax:168, pesoMax:82}, {tallaMax:170, pesoMax:84}, {tallaMax:173, pesoMax:87}, {tallaMax:175, pesoMax:91}, {tallaMax:178, pesoMax:94}, {tallaMax:180, pesoMax:98}, {tallaMax:183, pesoMax:101}, {tallaMax:185, pesoMax:104}, {tallaMax:188, pesoMax:109}, {tallaMax:191, pesoMax:112}, {tallaMax:193, pesoMax:116}, {tallaMax:196, pesoMax:119}, {tallaMax:198, pesoMax:122}, {tallaMax:201, pesoMax:126}, {tallaMax:300, pesoMax:129} ];
+const TABLA_NPC_CLASSIC_PHYSIQUE = [ {tallaMax:163, pesoMax:73}, {tallaMax:165, pesoMax:75}, {tallaMax:168, pesoMax:77}, {tallaMax:170, pesoMax:79}, {tallaMax:173, pesoMax:83}, {tallaMax:175, pesoMax:86}, {tallaMax:178, pesoMax:89}, {tallaMax:180, pesoMax:93}, {tallaMax:183, pesoMax:96}, {tallaMax:185, pesoMax:100}, {tallaMax:188, pesoMax:104}, {tallaMax:191, pesoMax:108}, {tallaMax:193, pesoMax:111}, {tallaMax:196, pesoMax:114}, {tallaMax:198, pesoMax:117}, {tallaMax:201, pesoMax:121}, {tallaMax:300, pesoMax:124} ];
+function esClassicBodybuilding(m){ let x = String(m||'').toUpperCase(); return x.includes('CULTURISMO CLASICO') || x.includes('CLASSIC BODYBUILDING') || x.includes('GAMES CLASSIC'); }
+function getMaxClassic(t, modalidad){
+  let tt = parseFloat(t)||0; if(tt>0 && tt<=3) tt=tt*100; if(!tt) return 0;
+  let r = getReglamentoActivo();
+  if(r && r.activo===false) return 0;
+  if(r.tipo==='PERSONALIZADO' && Array.isArray(r.tablaPersonalizada) && r.tablaPersonalizada.length){
+    return getMaxDesdeTabla(tt, r.tablaPersonalizada);
+  }
+  if(esClassicBodybuilding(modalidad)){
+    if(r.tipo==='NPC_CLASSIC_PHYSIQUE') return getMaxDesdeTabla(tt, TABLA_NPC_CLASSIC_PHYSIQUE);
+    return getMaxDesdeTabla(tt, TABLA_IFBB_CLASSIC_BODYBUILDING);
+  }
+  if(r.tipo==='NPC_CLASSIC_PHYSIQUE') return getMaxDesdeTabla(tt, TABLA_NPC_CLASSIC_PHYSIQUE);
+  if(r.tipo==='IFBB_CLASSIC_BODYBUILDING') return getMaxDesdeTabla(tt, TABLA_IFBB_CLASSIC_BODYBUILDING);
+  return getMaxClassicIFBBPhysique(tt);
+}
+const tablaClassic = [ {tallaMax:168, pesoMax:72}, {tallaMax:171, pesoMax:77}, {tallaMax:175, pesoMax:83}, {tallaMax:180, pesoMax:91}, {tallaMax:188, pesoMax:101}, {tallaMax:196, pesoMax:111}, {tallaMax:300, pesoMax:117} ];
+function verificarDivisionCargada(a){
+  var div = String(a.division || '').trim();
+  if(!div) return '';
+  var p = parseFloat(String(a.peso || '').replace(',', '.')) || 0;
+  var t = parseFloat(String(a.talla || '').replace(',', '.')) || 0;
+  if(t > 0 && t <= 3) t = t * 100;
+  var divU = div.toUpperCase();
+  var mKg = divU.match(/(\d+(?:[.,]\d+)?)\s*KG/);
+  if(mKg && divU.indexOf('HASTA') !== -1){
+    var limiteKg = parseFloat(mKg[1].replace(',', '.'));
+    if(p > 0 && p > limiteKg) return 'DIVISION NO ENCAJA: Está en <b>' + div + '</b> pero pesa ' + p + 'kg y esa división es hasta ' + limiteKg + 'kg.';
+    return '';
+  }
+  if(divU.indexOf('MAS DE') !== -1 && mKg){
+    var minKg = parseFloat(mKg[1].replace(',', '.'));
+    if(p > 0 && p <= minKg) return 'DIVISION NO ENCAJA: Está en <b>' + div + '</b> pero pesa ' + p + 'kg y esa división es más de ' + minKg + 'kg.';
+    return '';
+  }
+  var mCm = divU.match(/(\d+(?:[.,]\d+)?)\s*CM/);
+  if(mCm && (divU.indexOf('CLASSIC') !== -1 || divU.indexOf('CLASI') !== -1 || divU.indexOf('HASTA') !== -1)){
+    var limiteCm = parseFloat(mCm[1].replace(',', '.'));
+    if(t > 0 && t > limiteCm) return 'DIVISION NO ENCAJA: Está en <b>' + div + '</b> pero mide ' + t + 'cm y esa división es hasta ' + limiteCm + 'cm.';
+    return '';
+  }
+  var mTalla = divU.match(/HASTA\s+(\d)[.,](\d{2})/);
+  if(mTalla && divU.indexOf('HASTA') !== -1){
+    var limiteTalla = parseFloat(mTalla[1] + '.' + mTalla[2]) * 100;
+    if(t > 0 && t > limiteTalla) return 'DIVISION NO ENCAJA: Está en <b>' + div + '</b> pero mide ' + t + 'cm y esa división es hasta ' + limiteTalla + 'cm.';
+    return '';
+  }
+  var mMasTalla = divU.match(/MAS DE\s+(\d)[.,](\d{2})/);
+  if(mMasTalla){
+    var minTalla = parseFloat(mMasTalla[1] + '.' + mMasTalla[2]) * 100;
+    if(t > 0 && t <= minTalla) return 'DIVISION NO ENCAJA: Está en <b>' + div + '</b> pero mide ' + t + 'cm y esa división es más de ' + minTalla + 'cm.';
+    return '';
+  }
+  return '';
+}
+function getProblemasAtleta(a, idx, base){
+  let probs = [];
+  if(!a.nivel) probs.push({tipo:'warn', txt:'Sin NIVEL. Debe elegir NOVATO, CLASIFICADO u OPEN.'});
+  let divCargada = String(a.division || '').trim();
+  if(!divCargada) probs.push({tipo:'warn', txt:'Sin DIVISION asignada.'});
+  if(!a.modalidad) probs.push({tipo:'warn', txt:'Sin MODALIDAD.'});
+  let repetido = atletas.find((x,i)=> i!==idx && parseInt(x.numero)===parseInt(a.numero));
+  if(repetido) probs.push({tipo:'rojo', txt:'Número '+a.numero+' REPETIDO con '+repetido.nombre+'.'});
+  if(divCargada){
+    let msgDiv = verificarDivisionCargada(a);
+    if(msgDiv) probs.push({tipo:'rojo', txt: msgDiv});
+  }
+  let t = parseFloat(a.talla)||0; let p = parseFloat(a.peso)||0;
+  if(t>0 && t<=3) t = t*100;
+  if(a.modalidad && (a.modalidad.includes('Classic') || a.modalidad.toUpperCase().includes('CLASI')) && t && p){
+    let max = getMaxClassic(t, a.modalidad);
+    if(max && p > max) probs.push({tipo:'rojo', txt:'SOBREPESO CLASSIC ('+getNombreReglamento()+'): Talla '+t+'cm Max '+max+'kg - Pesa '+p+'kg (Excede '+(p-max).toFixed(1)+'kg).'});
+  }
+  if(a.nivel==='NOVATO' && a.cedula){
+    let hist = base.filter(x=> String(x.cedula)===String(a.cedula));
+    let info = getInfoCampeonato();
+    hist = hist.filter(x=> !(String(x.campeonato).toUpperCase()===String(info.campeonato).toUpperCase() && String(x.anio)===String(info.anio)));
+    if(hist.length>0){
+      let ganadas = hist.filter(x=> String(x.puesto)==='1' || x.gano==='SI' || x.campeonAbsoluto==='SI').length;
+      let anios = [...new Set(hist.map(x=> String(x.anio)))].length;
+      if(ganadas>=2 || anios>=2){
+        let detalle = hist.map(h=> h.campeonato+' '+h.anio+' - '+h.modalidad+' - Puesto: '+(h.puesto||'PENDIENTE')).join(' | ');
+        probs.push({tipo:'rojo', txt:'<b>NO PUEDE SER NOVATO:</b> Tiene '+anios+' años y '+ganadas+' ganadas en sistema. Historial: '+detalle+'. Debe ser CLASIFICADO u OPEN.'});
+      }
+    }
+  }
+  return probs;
+}
+function auditarPesaje(mostrarTodo){
+  let panel = document.getElementById('panelAuditoria');
+  if(atletas.length===0){ panel.style.display='block'; panel.innerHTML='<h3>🔍 AUDITORIA</h3><p>No hay atletas cargados.</p>'; return; }
+  let base = getBaseDatos();
+  let totalRojo = 0, totalWarn = 0, listaHtml = '';
+  atletas.forEach((a, idx)=>{
+    let probs = getProblemasAtleta(a, idx, base);
+    probs.forEach(pr=>{ if(pr.tipo==='rojo') totalRojo++; else totalWarn++; });
+    if(probs.length>0){
+      listaHtml += '<div class="problema '+(probs.some(p=>p.tipo==='rojo')?'':'warn2')+'"><b>#'+(a.numero||'-')+' '+a.nombre+'</b> - '+a.modalidad+' | CAT: '+(a.categoria||'-')+' | DIV: '+(a.division||'-')+' | '+(a.peso||'-')+'kg '+(a.talla||'-')+'cm | NIVEL: '+(a.nivel||'SIN NIVEL')+' | Cédula: '+(a.cedula||'-')+'<br><br>'+probs.map(p=> '• '+p.txt).join('<br>')+'<br><br><button class="btnMini" style="background:#F59E0B" onclick="editar('+idx+')">✏️ EDITAR Y CORREGIR</button></div>';
+    }
+  });
+  let ok = atletas.length - [...new Set(atletas.map((a,i)=> getProblemasAtleta(a,i,base).length>0 ? i : -1).filter(i=>i>=0))].length;
+  panel.style.display='block';
+  panel.innerHTML = '<h3>🔍 AUDITORIA DE TODO EL PESAJE</h3><div style="font-size:12px;color:#6B7280">Revisa DIVISION por peso/talla + NOVATO vs HISTORIAL en base registrada. Reglamento: '+getNombreReglamento()+'</div><div class="resumen"><span class="chip chipMorado">Total: '+atletas.length+'</span><span class="chip chipOk">✅ OK: '+ok+'</span><span class="chip chipRojo">🔴 Graves: '+totalRojo+'</span><span class="chip chipAmarillo">🟡 Avisos: '+totalWarn+'</span></div>' + (listaHtml ? listaHtml : '<div class="problema" style="border-color:#BBF7D0;background:#F0FDF4"><b style="color:#166534">✅ PESAJE CORRECTO.</b><br><span style="color:#166534">Todos los atletas cumplen con su división por peso / talla y con su nivel según el historial registrado. El pesaje puede continuar.</span></div>') + '<button class="btnMini" style="background:#334155;margin-top:8px" onclick="document.getElementById(\'panelAuditoria\').style.display=\'none\'">Cerrar auditoría</button>';
+  if(mostrarTodo && totalRojo>0 && navigator.vibrate) navigator.vibrate([200,100,200]);
+  if(mostrarTodo) window.scrollTo({top: panel.offsetTop - 10, behavior:'smooth'});
+  return {totalRojo, totalWarn};
+}
+function cargarEncabezado(){
+  try{
+    const cfg = JSON.parse(localStorage.getItem('easy_competencia')||'{}');
+    if(cfg.nombre){ document.getElementById('tituloEvento').textContent = cfg.nombre.toUpperCase(); document.title = 'PESAJE - ' + cfg.nombre; }
+    let lugar = (cfg.lugar || cfg.ciudad || '').toUpperCase(); let tipo = (cfg.tipo || '').toUpperCase(); let anio = cfg.fecha ? cfg.fecha.substring(0,4) : '';
+    let partes = []; if(lugar) partes.push(lugar); if(tipo) partes.push(tipo); if(anio) partes.push(anio); partes.push('JudgePro');
+    document.getElementById('subHeaderDinamico').textContent = partes.join(' • ');
+  }catch(e){}
+}
+cargarEncabezado();
+let atletas = JSON.parse(leerPorComp('bw_pesaje')||'[]');
+let indiceEditando = -1;
+function getBaseDatos(){ try{ return JSON.parse(localStorage.getItem('bw_base_datos')||'[]'); }catch(e){ return []; } }
+function setBaseDatos(d){ localStorage.setItem('bw_base_datos', JSON.stringify(d)); }
+function getInfoCampeonato(){ try{ const cfg = JSON.parse(localStorage.getItem('easy_competencia')||'{}'); return { campeonato: cfg.nombre || document.getElementById('tituloEvento').textContent || 'CAMPEONATO', anio: cfg.fecha ? cfg.fecha.substring(0,4) : new Date().getFullYear().toString(), ciudad: cfg.lugar || cfg.ciudad || '' }; }catch(e){ return {campeonato:'CAMPEONATO', anio: new Date().getFullYear().toString(), ciudad:''}; } }
+function buscarPorCedula(){ let ced = document.getElementById('cedula').value.trim(); if(!ced) return; let base = getBaseDatos(); let encontrados = base.filter(x=> String(x.cedula)===String(ced)); if(encontrados.length>0){ let ultimo = encontrados[encontrados.length-1]; if(!document.getElementById('nombre').value && ultimo.nombre) document.getElementById('nombre').value = ultimo.nombre; if(!document.getElementById('gym').value && ultimo.gym) document.getElementById('gym').value = ultimo.gym; } verificarHistorial(); }
+function verificarHistorial(){ let div = document.getElementById('alertaHistorial'); let ced = document.getElementById('cedula').value.trim(); let nivel = document.getElementById('nivel').value; div.style.display='none'; div.innerHTML=''; if(!ced || nivel!=='NOVATO') return; let base = getBaseDatos(); let hist = base.filter(x=> String(x.cedula)===String(ced)); if(hist.length===0) return; let ganadas = hist.filter(x=> String(x.puesto)==='1' || x.gano==='SI' || x.campeonAbsoluto==='SI').length; let anios = [...new Set(hist.map(x=> String(x.anio)))].length; let nombre = hist[0].nombre || document.getElementById('nombre').value || ''; if(ganadas>=2 || anios>=2){ let lista = hist.map(h=> `• ${h.campeonato} ${h.anio} - ${h.ciudad||''} - ${h.modalidad||''} - Puesto: ${h.puesto||'PENDIENTE'} ${h.campeonAbsoluto==='SI' ? '(CAMPEON ABSOLUTO)' : ''}`).join('<br>'); div.style.display='block'; div.innerHTML = `<div class="tituloAlerta">⚠️ ${nombre} - Cédula ${ced}</div><br>Este atleta ya tiene <b>${anios} años compitiendo</b> y <b>${ganadas} competencias ganadas</b> registradas en el sistema.<br><br><b>Historial:</b><br>${lista}<br><br><b>NO puede competir como NOVATO</b>`; if(navigator.vibrate) navigator.vibrate([200,100,200]); } }
+function guardarEnBaseDatos(a){ let info = getInfoCampeonato(); let base = getBaseDatos(); let yaExiste = base.findIndex(x=> String(x.cedula)===String(a.cedula) && String(x.campeonato).toUpperCase()===String(info.campeonato).toUpperCase() && String(x.anio)===String(info.anio) && String(x.modalidad)===String(a.modalidad) && String(x.categoria)===String(a.categoria)); let registro = { cedula: a.cedula || '', nombre: a.nombre, gym: a.gym || '', edad: a.edad || '', fechaNac: a.fechaNac || a.fecha_nac || '', campeonato: info.campeonato, anio: info.anio, ciudad: info.ciudad, modalidad: a.modalidad, categoria: a.categoria || '', division: a.division || '', nivel: a.nivel, peso: a.peso || '', talla: a.talla || '', puesto: 'PENDIENTE', gano: 'NO', campeonAbsoluto: 'NO', fechaRegistro: new Date().toISOString() }; if(yaExiste>=0){ base[yaExiste] = {...base[yaExiste], ...registro, puesto: base[yaExiste].puesto}; } else { base.push(registro); } setBaseDatos(base); }
+function crearModalidadEspecial(){ let nueva = prompt('ESCRIBE LA NUEVA MODALIDAD:'); if(!nueva) return; nueva = nueva.toUpperCase().trim(); let opt = document.createElement('option'); opt.text=nueva; opt.value=nueva; document.getElementById('modalidad').appendChild(opt); document.getElementById('modalidad').value=nueva; let extras = JSON.parse(leerPorComp('bw_modalidades_extra')||'[]'); extras.push(nueva); guardarPorComp('bw_modalidades_extra',JSON.stringify(extras)); alert('MODALIDAD CREADA: '+nueva); validarClassic(); }
+function crearCategoriaEspecial(){ let nueva = prompt('ESCRIBE LA NUEVA CATEGORIA:'); if(!nueva) return; nueva = nueva.toUpperCase().trim(); let opt1 = document.createElement('option'); opt1.text=nueva; opt1.value=nueva; let opt2 = document.createElement('option'); opt2.text=nueva; opt2.value=nueva; document.getElementById('categoria').appendChild(opt1); document.getElementById('division').appendChild(opt2); document.getElementById('division').value=nueva; let extras = JSON.parse(leerPorComp('bw_categorias_extra')||'[]'); extras.push(nueva); guardarPorComp('bw_categorias_extra',JSON.stringify(extras)); alert('CATEGORIA CREADA: '+nueva+' - Ya puedes usarla'); }
+function crearDivisionEspecial(){ let nueva = prompt('ESCRIBE LA NUEVA DIVISION:'); if(!nueva) return; nueva = nueva.toUpperCase().trim(); let opt = document.createElement('option'); opt.text=nueva; opt.value=nueva; document.getElementById('division').appendChild(opt); document.getElementById('division').value=nueva; let extras = JSON.parse(leerPorComp('bw_categorias_extra')||'[]'); extras.push(nueva); guardarPorComp('bw_categorias_extra',JSON.stringify(extras)); alert('DIVISION CREADA: '+nueva+' - Ya puedes usarla'); }
+function quitarOpcion(selectId, valor){ let sel = document.getElementById(selectId); [...sel.querySelectorAll('option')].forEach(o=>{ if(o.value.toUpperCase()===valor) o.remove(); }); sel.value=''; }
+function borrarModalidad(){ let actual = document.getElementById('modalidad').value; let nombre = prompt('ESCRIBE LA MODALIDAD A BORRAR:\n(La que está seleccionada ahora es: '+(actual||'ninguna')+')', actual||''); if(!nombre) return; nombre = nombre.toUpperCase().trim(); if(!confirm('¿Borrar modalidad "'+nombre+'"? Ya no aparecerá en la lista.')) return; quitarOpcion('modalidad', nombre); let extras = JSON.parse(leerPorComp('bw_modalidades_extra')||'[]').filter(e=>e.toUpperCase()!==nombre); guardarPorComp('bw_modalidades_extra', JSON.stringify(extras)); alert('MODALIDAD BORRADA: '+nombre); }
+function borrarCategoria(){ let actual = document.getElementById('categoria').value; let nombre = prompt('ESCRIBE LA CATEGORIA A BORRAR:\n(La que está seleccionada ahora es: '+(actual||'ninguna')+')', actual||''); if(!nombre) return; nombre = nombre.toUpperCase().trim(); if(!confirm('¿Borrar categoria "'+nombre+'"? Se borrará también de DIVISION si estaba ahí.')) return; quitarOpcion('categoria', nombre); quitarOpcion('division', nombre); let extras = JSON.parse(leerPorComp('bw_categorias_extra')||'[]').filter(e=>e.toUpperCase()!==nombre); guardarPorComp('bw_categorias_extra', JSON.stringify(extras)); alert('CATEGORIA BORRADA: '+nombre); }
+function borrarDivision(){ let actual = document.getElementById('division').value; let nombre = prompt('ESCRIBE LA DIVISION A BORRAR:\n(La que está seleccionada ahora es: '+(actual||'ninguna')+')', actual||''); if(!nombre) return; nombre = nombre.toUpperCase().trim(); if(!confirm('¿Borrar division "'+nombre+'"?')) return; quitarOpcion('division', nombre); let extras = JSON.parse(leerPorComp('bw_categorias_extra')||'[]').filter(e=>e.toUpperCase()!==nombre); guardarPorComp('bw_categorias_extra', JSON.stringify(extras)); alert('DIVISION BORRADA: '+nombre); }
+function esClassic(m){ let x = String(m||'').toUpperCase(); return x.includes('CLASI') || x.includes('CLASSIC') || x.includes('CLASICC'); }
+function validarClassic(){ let t=parseFloat(document.getElementById('talla').value); let p=parseFloat(document.getElementById('peso').value); let mod=document.getElementById('modalidad').value; let div=document.getElementById('alertaPeso'); if(!t || !p || !esClassic(mod)){ div.style.display='none'; return; } let max = getMaxClassic(t, mod); let division = document.getElementById('division'); if(t<=168) division.value='Classic Hasta 168cm'; else if(t<=171) division.value='Classic Hasta 171cm'; else if(t<=175) division.value='Classic Hasta 175cm'; else if(t<=180) division.value='Classic Hasta 180cm'; else if(t<=188) division.value='Classic Hasta 188cm'; else if(t<=196) division.value='Classic Hasta 196cm'; else division.value='Classic Más de 196cm'; if(!max){ div.style.display='none'; return; } if(p>max){ div.style.display='block'; div.className='error'; div.innerHTML=`❌ SOBREPESO CLASSIC (${getNombreReglamento()}): Talla ${t}cm Max ${max}kg - Pesas ${p}kg (Excedes ${(p-max).toFixed(1)}kg)`; }else{ div.style.display='block'; div.className='ok'; div.innerHTML=`✓ CLASSIC OK (${getNombreReglamento()}): Talla ${t}cm Max ${max}kg - Vas en ${division.value}`; } }
+function guardar(){ let estabaEditando = indiceEditando>=0; let panelEstabaVisible = document.getElementById('panelAuditoria').style.display==='block'; let numIngresado = document.getElementById('numero').value.trim(); let fechaNacInput = document.getElementById('fechaNac').value; let fechaNacFmt = formatearFechaNac(fechaNacInput); let edadVal = document.getElementById('edad').value.trim(); if(!edadVal && fechaNacFmt) edadVal = calcEdadDesdeFecha(fechaNacFmt); let a={ id: indiceEditando>=0 ? atletas[indiceEditando].id : Date.now(), numero: formatearNumero(numIngresado) || '', nombre: document.getElementById('nombre').value.toUpperCase(), gym: document.getElementById('gym').value.toUpperCase(), cedula: document.getElementById('cedula').value, edad: edadVal, fechaNac: fechaNacFmt, peso: document.getElementById('peso').value, talla: document.getElementById('talla').value, modalidad: document.getElementById('modalidad').value, categoria: document.getElementById('categoria').value, division: document.getElementById('division').value, nivel: document.getElementById('nivel').value, hora: new Date().toLocaleTimeString() }; if(!a.nombre || !a.modalidad){alert('Nombre y Modalidad obligatorios'); return;} if(!a.nivel){ alert('⚠️ NIVEL es OBLIGATORIO: Debes elegir NOVATO, CLASIFICADO u OPEN para evitar errores en tarima'); document.getElementById('nivel').style.borderColor='red'; document.getElementById('nivel').focus(); return; } if(!a.numero){ a.numero = getSiguienteNumero(new Set(atletas.filter((x,i)=>i!==indiceEditando).map(x=>String(x.numero)))); } if(a.numero && atletas.some((x,i)=> parseInt(x.numero)===parseInt(a.numero) && i!==indiceEditando)){ if(!confirm(`El N° ${a.numero} ya existe con ${atletas.find((x,i)=>parseInt(x.numero)===parseInt(a.numero) && i!==indiceEditando)?.nombre}. ¿Guardar igual?`)) return; } if(indiceEditando>=0){ atletas[indiceEditando]=a; indiceEditando=-1; document.getElementById('btnGuardar').innerText='GUARDAR PESAJE ✓'; } else { atletas.push(a); } guardarPorComp('bw_pesaje', JSON.stringify(atletas)); sincronizarNumerosMaster(); guardarEnBaseDatos(a); document.getElementById('numero').value=''; document.getElementById('nombre').value=''; document.getElementById('gym').value=''; document.getElementById('cedula').value=''; document.getElementById('edad').value=''; document.getElementById('fechaNac').value=''; document.getElementById('peso').value=''; document.getElementById('talla').value=''; document.getElementById('nivel').value=''; document.getElementById('alertaPeso').style.display='none'; document.getElementById('alertaHistorial').style.display='none'; let ultimoNum = parseInt(a.numero)||0; if(ultimoNum>0) document.getElementById('numero').value = formatearNumero(ultimoNum+1); render(); if(estabaEditando && panelEstabaVisible){ auditarPesaje(false); document.getElementById('panelAuditoria').scrollIntoView({behavior:'smooth', block:'start'}); } if(navigator.vibrate) navigator.vibrate(100); }
+function normalizarClave(k){ return String(k||'').toUpperCase().trim().replace(/Á/g,'A').replace(/É/g,'E').replace(/Í/g,'I').replace(/Ó/g,'O').replace(/Ú/g,'U').replace(/Ñ/g,'N').replace(/\./g,'').replace(/_/g,' ').replace(/-/g,' ').replace(/\s+/g,' ').trim(); }
+function buscarCol(o, lista){ for(let n of lista){ let key = normalizarClave(n); if(o[key] !== undefined && String(o[key]).trim() !== '') return String(o[key]).trim(); } for(let k in o){ let kn = normalizarClave(k); for(let n of lista){ let key = normalizarClave(n); if((kn.includes(key) || key.includes(kn)) && String(o[k]).trim() !== '' && kn.length>=3){ return String(o[k]).trim(); } } } return ''; }
+function buscarDivisionEnFila(o){
+  let directo = buscarCol(o, ['DIVISION','DIV','DIVISION PESO','DIVISION TALLA','DIVISION CATEGORIA','CATEGORIA DIVISION']);
+  if(directo) return directo;
+  for(let k in o){
+    let kn = normalizarClave(k);
+    if((kn.includes('DIV') || kn.includes('CATEGORIA')) && String(o[k]).trim()!==''){
+      let v = String(o[k]).trim();
+      let vn = normalizarClave(v);
+      if(vn.includes('HASTA') || vn.includes('MAS DE') || vn.includes('CLASSIC') || vn.includes('CLASI') || vn.includes('COREOGRAFICO') || vn.includes('INFANTIL') || vn.includes('SILLA') || vn.includes('DISCAPACIDAD') || vn.includes('UNIFICADA') || vn.includes('TALLA') || vn.includes('KG') || vn.includes('CM') || /^\d+([,.]\d+)?$/.test(v)) return v;
+    }
+  }
+  return '';
+}
+function normalizarTallaACm(tallaRaw){
+  let t = parseFloat(String(tallaRaw||'').replace(',','.'));
+  if(!t) return '';
+  if(t>0 && t<=3) t = t*100;
+  return String(Math.round(t));
+}
+function normalizarDivisionCanon(divRaw){
+  let raw = String(divRaw||'').trim(); if(!raw) return '';
+  let x = normalizarClave(raw).replace(/,/g,'.').replace(/\s+/g,' ').trim();
+  let canonicas = ['Hasta 1.60','Hasta 1.64','Hasta 1.68','Más de 1.68','Hasta 1.58 Wellness','Hasta 1.63 Wellness','Hasta 70kg','Hasta 80kg','Hasta 90kg','Más de 90kg','Classic Hasta 168cm','Classic Hasta 171cm','Classic Hasta 175cm','Classic Hasta 180cm','Classic Hasta 188cm','Classic Hasta 196cm','Classic Más de 196cm','Coreográfico Talla Baja','Coreográfico Talla Alta','Infantil Unificada','Silla Ruedas Unificada','Discapacidad Intelectual Unificada'];
+  for(let c of canonicas){ let cn = normalizarClave(c).replace(/,/g,'.').replace(/\s+/g,' ').trim(); if(x===cn) return c; }
+  if(x.includes('HASTA 160')) return 'Hasta 1.60';
+  if(x.includes('HASTA 164')) return 'Hasta 1.64';
+  if(x.includes('HASTA 168') && !x.includes('CLASSIC') && !x.includes('CLASI')) return 'Hasta 1.68';
+  if(x.includes('HASTA 158')) return 'Hasta 1.58 Wellness';
+  if(x.includes('HASTA 163')) return 'Hasta 1.63 Wellness';
+  if(x.includes('MAS DE 168') && !x.includes('CLASSIC') && !x.includes('CLASI')) return 'Más de 1.68';
+  if(x.includes('HASTA 70')) return 'Hasta 70kg';
+  if(x.includes('HASTA 80')) return 'Hasta 80kg';
+  if(x.includes('HASTA 90')) return 'Hasta 90kg';
+  if(x.includes('MAS DE 90')) return 'Más de 90kg';
+  if((x.includes('CLASSIC') || x.includes('CLASI')) && x.includes('168')) return 'Classic Hasta 168cm';
+  if((x.includes('CLASSIC') || x.includes('CLASI')) && x.includes('171')) return 'Classic Hasta 171cm';
+  if((x.includes('CLASSIC') || x.includes('CLASI')) && x.includes('175')) return 'Classic Hasta 175cm';
+  if((x.includes('CLASSIC') || x.includes('CLASI')) && x.includes('180')) return 'Classic Hasta 180cm';
+  if((x.includes('CLASSIC') || x.includes('CLASI')) && x.includes('188')) return 'Classic Hasta 188cm';
+  if((x.includes('CLASSIC') || x.includes('CLASI')) && x.includes('196')) return 'Classic Hasta 196cm';
+  if((x.includes('CLASSIC') || x.includes('CLASI')) && x.includes('MAS DE')) return 'Classic Más de 196cm';
+  return raw;
+}
+function esFilaEncabezado(nombre, modalidadRaw, categoriaRaw, divisionRaw){
+  let n = normalizarClave(nombre);
+  if(!n) return false;
+  if(n === 'APELLIDOS Y NOMBRES' || n === 'APELLIDOS NOMBRES' || n === 'NOMBRE' || n === 'NOMBRES' || n === 'NOMBRE COMPLETO' || n === 'APELLIDOS' || n === 'ATLETA' || n === 'NOMBRE ATLETA') return true;
+  if(n.includes('APELLIDOS Y NOMBRES') || n.includes('APELLIDOS NOMBRES')) return true;
+  let m = normalizarClave(modalidadRaw);
+  let c = normalizarClave(categoriaRaw);
+  let d = normalizarClave(divisionRaw);
+  if(m === 'MODALIDAD' && (c === 'CATEGORIA' || d === 'DIVISION' || c === 'CATEGORIA')) return true;
+  if(n === 'MODALIDAD' || n === 'CATEGORIA' || n === 'DIVISION') return true;
+  return false;
+}
+function normalizarModalidad(m){ let x = normalizarClave(m); if(!x) return ''; if(x.includes('CLASI') && x.includes('CULTURISMO')) return 'Classic Bodybuilding (CULTURISMO CLASICO)'; if(x.includes('CLASI')) return 'Classic Physique'; if(x.includes('FISICOCULTURISMO') || x.includes('FISICUOCULTURISMO') || x.includes('FISICUO') || x.includes('CULTURISMO') || x.includes('BODYBUILDING') || x.includes('BODY BUILDING')) return 'Bodybuilding (FISICOCULTURISMO)'; if(x.includes('BIKINI')) return 'Bikini Fitness'; if(x.includes('WELLNESS')) return 'Wellness Fitness'; if(x.includes('MUSCULAR') && x.includes('PHYSIQUE')) return 'Muscular Men\'s Physique'; if(x.includes('PHYSIQUE')) return x.includes('WOMEN') ? "Women's Physique" : "Men's Physique"; if(x.includes('FIGURE') || x.includes('BODYFITNESS') || x.includes('BODY FITNESS')) return 'BodyFitness'; if(x.includes('FIT MODEL') || x === 'FITMODEL' || x.includes('FITMODEL')) return 'Fit Model'; if(x.includes('FIT') && x.includes('BEAUTY')) return 'Fit & Beauty'; if(x.includes('MENS FIT') || x === 'MEN S FIT') return "Men's Fit"; if(x.includes('MENS FITNESS') || x.includes('MEN S FITNESS')) return "Men's Fitness"; if(x.includes('ARTISTIC')) return 'Artistic Fitness'; if(x.includes('ACROBATIC')) return 'Acrobatic Fitness'; if(x.includes('SILLA') && x.includes('FISICOCULTURISMO')) return 'Fisicoculturismo Silla de Ruedas'; if(x.includes('SILLA') && x.includes('FITNESS')) return 'Fitness Silla de Ruedas'; if(x.includes('DISCAPACIDAD INTELECTUAL')) return 'Discapacidad Intelectual'; if(x.includes('INCLUSIVO')) return 'Culturismo Inclusivo'; if(x.includes('INFANTIL') || x.includes('COREOGRAFICO')) return String(m||'').trim(); return String(m||'').trim(); }
+function normalizarCategoria(c, edad){ let x = normalizarClave(c); if(!x) return ''; if(x === 'SENIOR') return 'Senior'; if(x.includes('SUB JUNIOR')) return 'Sub Junior 15-20 años'; if(x.includes('JUNIOR')) return 'Junior 21-23 años'; if(x === 'NOVATO') return 'Novato'; if(x === 'OPEN') return 'Open'; if(x === 'MASTER' || x.includes('MASTER')) return 'Master'; if(x.includes('INFANTIL')) return String(c||'').trim(); return String(c||'').trim(); }
+function normalizarNivel(n){ let x = normalizarClave(n); if(!x) return ''; if(x.includes('NOV')) return 'NOVATO'; if(x.includes('CLASIF') || x.includes('CLAS') || x.includes('CLASI')) return 'CLASIFICADO'; if(x === 'OPEN' || x.includes('OPEN')) return 'OPEN'; return String(n||'').toUpperCase().trim(); }
+function extraerPesoTallaDeDivision(divRaw, pesoActual, tallaActual){ let raw = String(divRaw||'').trim(); let peso = String(pesoActual||'').trim(); let talla = String(tallaActual||'').trim(); if(!raw) return {peso, talla, esCombinada:false}; let xn = normalizarClave(raw); if(xn.includes('HASTA') || xn.includes('MAS DE') || xn.includes('CLASSIC') || xn.includes('CLASI') || xn.includes('COREOGRAFICO') || xn.includes('INFANTIL') || xn.includes('SILLA') || xn.includes('DISCAPACIDAD') || xn.includes('UNIFICADA') || xn.includes('TALLA BAJA') || xn.includes('TALLA ALTA')) return {peso, talla, esCombinada:false}; if(raw.includes('/')){ let partes = raw.split('/'); let p1 = String(partes[0]||'').replace(',','.').replace(/[^\d.]/g,''); let p2 = String(partes[1]||'').replace(',','.').replace(/[^\d.]/g,''); if(p1 && !talla) talla = p1; if(p2 && !peso) peso = p2; return {peso, talla, esCombinada:true}; } if(/CM/i.test(raw)){ let n = raw.replace(',','.').replace(/[^\d.]/g,''); if(n && !talla) talla = n; return {peso, talla, esCombinada:true}; } if(/KG/i.test(raw)){ let n = raw.replace(',','.').replace(/[^\d.]/g,''); if(n && !peso) peso = n; return {peso, talla, esCombinada:true}; } if(/^\d+([,.]\d+)?$/.test(raw.trim())){ if(!talla) talla = raw.replace(',','.'); return {peso, talla, esCombinada:true}; } return {peso, talla, esCombinada:false}; }
+function normalizarDivision(d, modalidad, peso, talla){ let canon = normalizarDivisionCanon(d); if(canon && canon !== String(d||'').trim()) return canon; let raw = String(d||'').trim(); if(!raw) return ''; let x = normalizarClave(raw); if(x.includes('HASTA') || x.includes('MAS DE') || x.includes('CLASSIC') || x.includes('CLASI') || x.includes('COREOGRAFICO') || x.includes('INFANTIL') || x.includes('SILLA') || x.includes('DISCAPACIDAD') || x.includes('UNIFICADA') || x.includes('TALLA')) return raw; let num = parseFloat(raw.replace(',','.').replace(/[^\d.]/g,'')); if(isNaN(num)) return raw; if(num > 100){ num = num / 100; } let modN = normalizarModalidad(modalidad) || modalidad; if(modN === 'Bodybuilding (FISICOCULTURISMO)' || modN === "Men's Physique"){ if(num <= 70) return 'Hasta 70kg'; if(num <= 80) return 'Hasta 80kg'; if(num <= 90) return 'Hasta 90kg'; return 'Más de 90kg'; } if(modN === 'Classic Physique'){ let t = parseFloat(talla)||0; if(t<=168) return 'Classic Hasta 168cm'; if(t<=171) return 'Classic Hasta 171cm'; if(t<=175) return 'Classic Hasta 175cm'; if(t<=180) return 'Classic Hasta 180cm'; if(t<=188) return 'Classic Hasta 188cm'; if(t<=196) return 'Classic Hasta 196cm'; return 'Classic Más de 196cm'; } if(modN === 'Bikini Fitness' || modN === 'Fit Model' || modN === "Women's Physique" || modN === 'BodyFitness' || modN === "Women's Wellness"){ let tt = parseFloat(talla)||0; if(tt>0 && tt<=3) tt=tt*100; if(tt>0){ if(tt<=160) return 'Hasta 1.60'; if(tt<=164) return 'Hasta 1.64'; if(tt<=168) return 'Hasta 1.68'; return 'Más de 1.68'; } if(num <= 1.60) return 'Hasta 1.60'; if(num <= 1.64) return 'Hasta 1.64'; if(num <= 1.68) return 'Hasta 1.68'; return 'Más de 1.68'; } if(modN === 'Wellness Fitness'){ if(num <= 1.58) return 'Hasta 1.58 Wellness'; if(num <= 1.63) return 'Hasta 1.63 Wellness'; if(num <= 1.64) return 'Hasta 1.64'; return 'Más de 1.68'; } return raw; }
+function calcularDivisionAuto(modalidad, peso, talla){ let p = parseFloat(String(peso||'').replace(',','.'))||0; let t = parseFloat(String(talla||'').replace(',','.'))||0; if(t>0 && t<=3) t=t*100; let modN = ''; try{ modN = normalizarModalidad(modalidad) || String(modalidad||''); }catch(e){ modN = String(modalidad||''); } let modRaw = String(modalidad||'').toUpperCase(); if(modN === 'Bodybuilding (FISICOCULTURISMO)' || modRaw.indexOf('CULTURISMO') !== -1 || modRaw.indexOf('FISICUO') !== -1 || modRaw.indexOf('BODYBUILDING') !== -1){ if(p<=70) return 'Hasta 70kg'; if(p<=80) return 'Hasta 80kg'; if(p<=90) return 'Hasta 90kg'; return 'Más de 90kg'; } if(modN === "Men's Physique"){ if(p<=70) return 'Hasta 70kg'; if(p<=80) return 'Hasta 80kg'; if(p<=90) return 'Hasta 90kg'; return 'Más de 90kg'; } if(modN === 'Classic Physique' || modRaw.indexOf('CLASI') !== -1){ if(t<=168) return 'Classic Hasta 168cm'; if(t<=171) return 'Classic Hasta 171cm'; if(t<=175) return 'Classic Hasta 175cm'; if(t<=180) return 'Classic Hasta 180cm'; if(t<=188) return 'Classic Hasta 188cm'; if(t<=196) return 'Classic Hasta 196cm'; return 'Classic Más de 196cm'; } if(modN === 'Bikini Fitness' || modN === 'Fit Model' || modN === "Women's Physique" || modN === 'BodyFitness' || modN === "Women's Wellness"){ if(t>0){ if(t<=160) return 'Hasta 1.60'; if(t<=164) return 'Hasta 1.64'; if(t<=168) return 'Hasta 1.68'; return 'Más de 1.68'; } if(p>0){ if(p<=160) return 'Hasta 1.60'; if(p<=164) return 'Hasta 1.64'; if(p<=168) return 'Hasta 1.68'; return 'Más de 1.68'; } return ''; } if(modN === 'Wellness Fitness'){ if(t>0){ if(t<=158) return 'Hasta 1.58 Wellness'; if(t<=163) return 'Hasta 1.63 Wellness'; if(t<=164) return 'Hasta 1.64'; return 'Más de 1.68'; } return ''; } return ''; }
+function asegurarOpcion(selectId, valor){ let sel = document.getElementById(selectId); if(!sel) return; if(!valor){ sel.value=''; return; } let existe = [...sel.options].some(o => o.value === valor || o.text === valor); if(!existe){ let opt = document.createElement('option'); opt.value = valor; opt.text = valor; sel.appendChild(opt); } sel.value = valor; }
+function cargarMasivo(event){ const file = event.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = function(e){ try{ let matriz = []; if(file.name.toLowerCase().endsWith('.csv')){ const texto = e.target.result; const lineas = texto.split(/\r?\n/).filter(l=>l.trim()!==''); lineas.forEach(l=>{ const vals = l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(v=>v.replace(/^"|"$/g,'').trim()); matriz.push(vals); }); } else { const data = new Uint8Array(e.target.result); const wb = XLSX.read(data, {type:'array'}); const ws = wb.Sheets[wb.SheetNames[0]]; matriz = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:false}); } if(!matriz.length){ alert('El Excel está vacío'); return; } let filaTitulo = -1; let headersNorm = []; for(let r=0; r<Math.min(matriz.length, 10); r++){ let fila = matriz[r].map(c=>normalizarClave(c)); let tieneNombre = fila.some(c=> c==='NOMBRE' || c==='NOMBRE COMPLETO' || c==='ATLETA' || c==='NOMBRE ATLETA' || c==='NOMBRES' || c.includes('NOMBRE')); let tieneOtra = fila.some(c=> c.includes('CEDULA') || c==='CI' || c.includes('MODALIDAD') || c.includes('CATEGORIA') || c.includes('PESO') || c.includes('GYM') || c.includes('GIMNASIO') || c.includes('DIVISION') || c.includes('NOV') || c.includes('FECHA NAC')); if(tieneNombre && tieneOtra){ filaTitulo = r; headersNorm = fila; break; } } if(filaTitulo === -1){ alert('NO ENCONTRE LA FILA DE TITULOS. Tu Excel debe tener NOMBRE, CEDULA, MODALIDAD, etc.'); event.target.value=''; return; } let filas = []; for(let r=filaTitulo+1; r<matriz.length; r++){ let obj = {}; headersNorm.forEach((h,ci)=>{ obj[h] = matriz[r][ci]!==undefined ? matriz[r][ci] : ''; }); filas.push(obj); } let cargados = 0, saltados = 0, sinNivel = 0, sinModalidad = 0; let usados = new Set(atletas.map(x=>parseInt(x.numero))); filas.forEach(f=>{ let o = f; let nombreSolo = buscarCol(o, ['NOMBRE','NOMBRE COMPLETO','ATLETA','NOMBRE ATLETA','NOMBRES','NOMBRES COMPLETOS']); let apellidoSolo = buscarCol(o, ['APELLIDO','APELLIDOS','APELLIDO ATLETA']); let nombre = (nombreSolo + (apellidoSolo && !nombreSolo.includes(apellidoSolo) ? ' ' + apellidoSolo : '')).trim().toUpperCase(); if(!nombre){ saltados++; return; } let modalidadRaw = buscarCol(o, ['MODALIDAD','MODALIDAD COMPETENCIA','CATEGORIA MODALIDAD','CATEGORIA']); let categoriaRaw = buscarCol(o, ['CATEGORIA','CAT','CATEGORIA EDAD']); let divisionRawPre = buscarDivisionEnFila(o); if(esFilaEncabezado(nombre, modalidadRaw, categoriaRaw, divisionRawPre)){ saltados++; return; } let modalidadNorm = normalizarModalidad(modalidadRaw); if(!modalidadNorm && categoriaRaw) modalidadNorm = normalizarModalidad(categoriaRaw); if(!modalidadNorm){ sinModalidad++; } let pesoVal = buscarCol(o, ['PESO','PESO KG','PESO EN KG','KG']); let tallaVal = normalizarTallaACm(buscarCol(o, ['TALLA','TALLA CM','ESTATURA','ALTURA','TALLA EN CM','CM','TALLA M'])); let fechaNacRaw = buscarCol(o, ['FECHA NAC','FECHA NACIMIENTO','FECHA DE NACIMIENTO','NACIMIENTO','F NAC','FECHA NACIMIENTO ATLETA']); let fechaNacVal = formatearFechaNac(fechaNacRaw); let edadRaw = buscarCol(o, ['EDAD','ANOS','AÑOS','ANOS']); let edadVal = edadRaw; if(!edadVal && fechaNacVal) edadVal = calcEdadDesdeFecha(fechaNacVal); let categoriaNorm = normalizarCategoria(categoriaRaw, edadVal); if(modalidadNorm && normalizarClave(categoriaRaw) === normalizarClave(modalidadRaw)) categoriaNorm = ''; let divisionRaw = divisionRawPre; let extra = extraerPesoTallaDeDivision(divisionRaw, pesoVal, tallaVal); pesoVal = extra.peso; tallaVal = normalizarTallaACm(extra.talla); let divisionNorm = ''; if(extra.esCombinada){ divisionNorm = calcularDivisionAuto(modalidadNorm, pesoVal, tallaVal) || calcularDivisionAuto(modalidadRaw, pesoVal, tallaVal); } else { divisionNorm = normalizarDivision(divisionRaw, modalidadNorm, pesoVal, tallaVal) || calcularDivisionAuto(modalidadNorm, pesoVal, tallaVal) || calcularDivisionAuto(modalidadRaw, pesoVal, tallaVal); } if(!divisionNorm) divisionNorm = calcularDivisionAuto(modalidadNorm, pesoVal, tallaVal) || calcularDivisionAuto(modalidadRaw, pesoVal, tallaVal); let nivelNorm = normalizarNivel(buscarCol(o, ['NIVEL','NIVEL COMPETENCIA','NOV O CLAS','NOV O CLASIF','NOVATO O CLASIFICADO','NOV O CLASIFICADO','NOV O CLA','NOV O CLASIFICADO','NOV O CLASIF'])); if(!nivelNorm) sinNivel++; let numExcel = buscarCol(o, ['NUMERO','N','NUM','N°','NO','NRO']); let numeroFinal = ''; let nExcel = parseInt(numExcel); if(numExcel && nExcel>=1 && nExcel<=300 && !usados.has(nExcel)){ numeroFinal = formatearNumero(nExcel); } else { numeroFinal = getSiguienteNumero(usados); } if(!numeroFinal){ saltados++; return; } usados.add(parseInt(numeroFinal)); let a = { id: Date.now() + Math.floor(Math.random()*100000) + cargados, numero: numeroFinal, nombre: nombre, gym: buscarCol(o, ['GYM','GYM EQUIPO','EQUIPO','GIMNASIO','TEAM','GIMNASIO']).toUpperCase(), cedula: buscarCol(o, ['CEDULA','CI','C I','IDENTIFICACION','DNI','DOCUMENTO','NO CEDULA','NUMERO CEDULA','NRO CEDULA','CEDULA NO','NO. CEDULA']), edad: edadVal, fechaNac: fechaNacVal, peso: pesoVal, talla: tallaVal, modalidad: modalidadNorm, categoria: categoriaNorm, division: divisionNorm, nivel: nivelNorm, hora: new Date().toLocaleTimeString() }; atletas.push(a); guardarEnBaseDatos(a); cargados++; }); guardarPorComp('bw_pesaje', JSON.stringify(atletas)); sincronizarNumerosMaster(); render(); let audit = auditarPesaje(false); alert('PESAJE MASIVO CARGADO: ' + cargados + ' atletas cargados\nNúmeros asignados 01, 02, 03... hasta 300 automáticamente.\nAUDITORIA: '+(audit.totalRojo? audit.totalRojo+' problemas graves - revisa el panel morado arriba' : 'Sin problemas graves')+'\n' + (saltados ? saltados + ' filas saltadas (sin nombre, encabezado repetido o sin número disponible)' : '') + (sinModalidad ? '\n' + sinModalidad + ' sin MODALIDAD, revisalos en EDITAR' : '') + (sinNivel ? '\n' + sinNivel + ' sin NIVEL, revisalos en EDITAR' : '')); }catch(err){ alert('Error leyendo el Excel: ' + err.message); } event.target.value = ''; }; if(file.name.toLowerCase().endsWith('.csv')) reader.readAsText(file); else reader.readAsArrayBuffer(file); }
+function render(){ document.getElementById('total').innerText=atletas.length; let div=document.getElementById('listaAtletas'); div.innerHTML=''; let extrasCat = JSON.parse(leerPorComp('bw_categorias_extra')||'[]'); extrasCat.forEach(e=>{ if(![...document.getElementById('division').options].some(o=>o.value===e)){ let op=document.createElement('option'); op.value=e; op.text=e; document.getElementById('division').appendChild(op); } }); let extrasMod = JSON.parse(leerPorComp('bw_modalidades_extra')||'[]'); extrasMod.forEach(e=>{ if(![...document.getElementById('modalidad').options].some(o=>o.value===e)){ let op=document.createElement('option'); op.value=e; op.text=e; document.getElementById('modalidad').appendChild(op); } }); atletas.slice().reverse().forEach((a,i)=>{ let idx = atletas.length-1-i; let fechaTxt = a.fechaNac ? '📅 NAC: ' + a.fechaNac + ' | ' : ''; let edadTxt = a.edad ? 'EDAD: ' + a.edad + ' | ' : ''; div.innerHTML+=`<div class="atleta"><div><b><span class="numeroBadge">${a.numero||'-'}</span> ${a.nombre}</b><br><small>${a.gym? '🏋️ '+a.gym+' | ':''}${fechaTxt}${edadTxt}${a.modalidad} | CAT: ${a.categoria||'-'} | DIV: ${a.division||'-'} | ${a.peso}kg ${a.talla}cm</small><br><span class="badgeAcreditado">${a.nivel||'SIN NIVEL'} • ${a.hora}</span></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="btnMini" style="background:#F59E0B" onclick="editar(${idx})">✏️ Editar</button> <button class="btnMini" style="background:#E53E3E" onclick="borrar(${idx})">🗑 Eliminar</button></div></div>`; }); }
+function editar(idx){ let a = atletas[idx]; if(!a) return; document.getElementById('numero').value = a.numero||''; document.getElementById('nombre').value = a.nombre||''; document.getElementById('gym').value = a.gym||''; document.getElementById('cedula').value = a.cedula||''; document.getElementById('edad').value = a.edad||''; document.getElementById('fechaNac').value = fechaNacAInput(a.fechaNac||a.fecha_nac||a.nacimiento||a.fecha||''); document.getElementById('peso').value = a.peso||''; document.getElementById('talla').value = a.talla||''; asegurarOpcion('modalidad', a.modalidad); asegurarOpcion('categoria', a.categoria); asegurarOpcion('division', a.division); document.getElementById('nivel').value = a.nivel||''; indiceEditando = idx; document.getElementById('btnGuardar').innerText = `ACTUALIZAR #${a.numero||''} ${a.nombre} ✓`; document.getElementById('formPesaje').scrollIntoView({behavior:'smooth', block:'start'}); validarClassic(); verificarHistorial(); if(navigator.vibrate) navigator.vibrate(100); }
+function borrar(idx){ if(confirm('Borrar?')){ atletas.splice(idx,1); guardarPorComp('bw_pesaje', JSON.stringify(atletas)); sincronizarNumerosMaster(); render(); }}
+function exportar(){ let cols = ['Numero','Nombre','Gym','Cedula','Fecha Nac','Edad','Peso','Talla','Modalidad','Categoria','Division','Nivel']; let filas = atletas.map(a => [a.numero||'', a.nombre||'', a.gym||'', a.cedula||'', a.fechaNac||'', a.edad||'', a.peso||'', a.talla||'', a.modalidad||'', a.categoria||'', a.division||'', a.nivel||'']); let ws = XLSX.utils.aoa_to_sheet([cols, ...filas]); ws['!cols'] = cols.map(()=>({wch:18})); let wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Pesaje'); XLSX.writeFile(wb, 'pesaje_JudgePro.xlsx'); }
+function initSortable(){ let cont=document.getElementById('formCampos'); let ordenGuardado=JSON.parse(localStorage.getItem('bw_orden_campos')||'null'); if(ordenGuardado){ ordenGuardado.forEach(id=>{ let el=cont.querySelector(`[data-id="${id}"]`); if(el) cont.appendChild(el); }); } Sortable.create(cont,{handle:'.dragHandle',animation:200,ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',onEnd:()=>{ let orden=[...cont.children].map(c=>c.dataset.id); localStorage.setItem('bw_orden_campos',JSON.stringify(orden)); }}); }
+initSortable(); render();
+</script></body></html>

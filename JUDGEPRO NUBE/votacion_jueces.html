@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>VOTACIÓN - JUEZ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F6F7F9;font-family:Arial;color:#0B1A2E;padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;max-width:480px;margin:0 auto;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.headerTop{display:flex;align-items:center;gap:14px;justify-content:flex-start;margin-bottom:24px;padding:4px 2px 0}
+.logo{flex-shrink:0;display:flex;align-items:center}
+.logo img{max-width:145px;max-height:72px;object-fit:contain;display:block}
+.headerTop h1{text-align:left;font-size:28px;font-weight:900;letter-spacing:.5px;line-height:1.05;margin:0;font-family:Arial Black,Arial,sans-serif}
+label{font-weight:800;font-size:12px;display:block;margin-top:12px}
+input,select{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;font-size:15px;margin-top:6px}
+button{width:100%;padding:14px;border:none;border-radius:999px;background:#00ABE8;color:#fff;font-weight:800;font-size:15px;margin-top:16px;cursor:pointer}
+.tarima{background:#0B1A2E;color:#fff;border-radius:12px;padding:12px;text-align:center;margin-bottom:12px}
+.tarima b{font-size:18px}
+.atleta{display:flex;gap:10px;align-items:center;border:1px solid #E5E7EB;border-radius:12px;padding:10px;margin-top:10px}
+.atleta .num{background:#00ABE8;color:#fff;font-weight:900;border-radius:10px;width:52px;text-align:center;padding:10px 0;font-size:20px}
+.atleta .info{flex:1;text-align:left}
+.votoWrap{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.votoWrap input{width:68px;text-align:center;font-size:22px;font-weight:900;padding:10px 4px;margin:0;border:1px solid #E5E7EB;border-radius:10px}
+.flechas{display:flex;flex-direction:column;gap:3px}
+.flechas button{width:28px;height:22px;padding:0;margin:0;background:#F1F5F9;color:#0B1A2E;border:1px solid #E5E7EB;border-radius:6px;font-size:11px;line-height:1;cursor:pointer}
+.flechas button:active{background:#00ABE8;color:#fff}
+#estado{text-align:center;font-weight:800;margin-top:12px;color:#00ABE8}
+#avisoModo{text-align:center;font-weight:300;font-size:12px;letter-spacing:1.5px;padding:0;margin-bottom:12px;background:none;color:#9A9A9A;text-transform:uppercase}
+#avisoModo.absoluto{background:none;color:#6B7280;font-weight:400}
+.btnMini{width:48%;padding:10px;font-size:12px;margin-top:0}
+#popupSiguiente{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;align-items:center;justify-content:center;padding:20px}
+#popupSiguiente .popupBox{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#popupSiguiente .popupBox h2{margin:0 0 8px;font-size:20px}
+#popupSiguiente .popupBox p{margin:6px 0;color:#374151;font-size:14px;line-height:1.4}
+#esperandoSiguiente{display:none;background:#FEF3C7;border:1px solid #F59E0B;border-radius:12px;padding:14px;text-align:center;margin-top:12px;font-weight:800;color:#92400E}
+#datosJuez{text-align:center;font-size:11px;font-weight:300;letter-spacing:2.2px;color:#9CA3AF;text-transform:uppercase;margin:-8px 0 12px;line-height:1.5}
+#datosJuez b{font-weight:400;color:#6B7280;letter-spacing:2.2px}
+/* SOLO AGREGADO: Emergente de cambio de categoria */
+#popupCambio{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center;padding:20px}
+#popupCambio .popupBox{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#popupCambio .popupBox h2{margin:0 0 8px;font-size:22px}
+#popupCambio .popupBox p{margin:6px 0;color:#374151;font-size:14px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="headerTop">
+<div class="logo"><img src="logo.png" alt="LOGO" onerror="this.style.display='none'"></div>
+<h1>VOTACIÓN - JUEZ</h1>
+</div>
+<div id="avisoModo">🥇 MODO: CATEGORÍA</div>
+
+<div id="paso1">
+<h2>IDENTIFICATE</h2>
+<label>TU NOMBRE</label><input id="nombre" placeholder="Ej: FERNANDO ARRIAGA">
+<label>NÚMERO DE JUEZ</label>
+<select id="numJuez"><option value="1">JUEZ 1</option><option value="2">JUEZ 2</option><option value="3">JUEZ 3</option><option value="4">JUEZ 4</option><option value="5">JUEZ 5</option><option value="6">JUEZ 6</option><option value="7">JUEZ 7</option></select>
+<button onclick="solicitar()">SOLICITAR ACCESO</button>
+<div id="estado"></div>
+<button type="button" onclick="actualizarJuez()" style="background:#F1F5F9;color:#0B1A2E;border:1px solid #E5E7EB">🔄 ACTUALIZAR - RESETEAR VOTOS VIEJOS</button>
+</div>
+
+<div id="paso2" style="display:none">
+<div id="datosJuez"></div>
+<div class="tarima"><b id="tituloTarima">SIN TARIMA</b><br><span id="subTarima"></span></div>
+<h2>CALIFICAR</h2>
+<p style="font-size:13px;color:#6B7280">Pon el LUGAR de cada atleta. 1 = Primero, 2 = Segundo...</p>
+<form id="formVotos" onsubmit="return false;">
+<div id="lista"></div>
+<button id="btnEnviar" type="button" onclick="enviarVotos()">ENVIAR VOTACIÓN</button>
+</form>
+<div id="estado2"></div>
+<div id="esperandoSiguiente">⏳ ESPERANDO SIGUIENTE CATEGORÍA...</div>
+<div style="display:flex;gap:8px;justify-content:space-between;margin-top:12px">
+<button class="btnMini" type="button" onclick="actualizarJuez()" style="background:#F1F5F9;color:#0B1A2E;border:1px solid #E5E7EB">🔄 ACTUALIZAR</button>
+<button class="btnMini" type="button" onclick="salirJuez()" style="background:#E53E3E">🚪 SALIR</button>
+</div>
+</div>
+</div>
+
+<div id="popupSiguiente">
+  <div class="popupBox">
+    <h2>✅ VOTO ENVIADO</h2>
+    <p><b id="popupEstasEn">Estás en: ...</b></p>
+    <p id="popupDetalle" style="color:#6B7280;font-size:13px"></p>
+    <button type="button" onclick="pasarSiguienteCategoria()">PASAR A SIGUIENTE CATEGORÍA</button>
+  </div>
+</div>
+
+<!-- SOLO AGREGADO: Emergente cuando PUNTUACION cambia de categoria -->
+<div id="popupCambio">
+  <div class="popupBox">
+    <h2>⚠️ CAMBIO DE CATEGORÍA</h2>
+    <p><b id="textoCambio">Nueva categoría en vivo</b></p>
+    <p style="color:#6B7280;font-size:13px">La hoja de puntuación cambió. Ya tienes los atletas nuevos abajo.</p>
+    <button type="button" onclick="cerrarPopupCambio()">ENTENDIDO, PASAR →</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient("https://nllhbcgwfzizouccnsvt.supabase.co","sb_publishable_C2TnH48h6VxphrgH6S-b8Q_XesvbebE");
+let miId = null, miComp = 'GENERAL', tarimaActual = null, ultimoHash = '', modoActual = 'CATEGORIA';
+let miCat = '', miRonda = '';
+let votosEnviados = false;
+let intervaloAprobacion = null;
+let intervaloTarima = null;
+let hashCandidato = '', vecesCandidato = 0;
+let ultimoModoVisto = '';
+
+function actualizarDatosJuez(){
+  var nom = document.getElementById('nombre').value.trim().toUpperCase();
+  var num = document.getElementById('numJuez').value;
+  var el = document.getElementById('datosJuez');
+  if(!el) return;
+  if(nom) el.innerHTML = nom + ' &nbsp;•&nbsp; <b>JUEZ ' + num + '</b>';
+  else el.innerHTML = 'JUEZ ' + num;
+}
+function textoEstasEn(){
+  if(!tarimaActual) return 'Estás en: SIN TARIMA';
+  if(modoActual==='ABSOLUTO'){
+    return 'Estás en: ABSOLUTO - ' + (tarimaActual.modalidad||'');
+  }
+  return 'Estás en: ' + ((tarimaActual.modalidad||'')+' - '+(tarimaActual.categoria||'')+' '+(tarimaActual.division||'')+' '+(tarimaActual.nivel||'')).trim().toUpperCase();
+}
+function mostrarPopupSiguiente(){
+  var popup = document.getElementById('popupSiguiente');
+  var txt = document.getElementById('popupEstasEn');
+  var det = document.getElementById('popupDetalle');
+  if(txt) txt.innerText = textoEstasEn();
+  if(det) det.innerText = (tarimaActual && tarimaActual.atletas ? tarimaActual.atletas.length + ' ATLETAS CALIFICADOS' : '');
+  if(popup) popup.style.display = 'flex';
+}
+function pasarSiguienteCategoria(){
+  var popup = document.getElementById('popupSiguiente');
+  if(popup) popup.style.display = 'none';
+  var esp = document.getElementById('esperandoSiguiente');
+  if(esp) esp.style.display = 'block';
+  document.getElementById('estado2').innerText = '⏳ ESPERANDO SIGUIENTE CATEGORÍA...';
+}
+function ocultarEsperandoSiguiente(){
+  var esp = document.getElementById('esperandoSiguiente');
+  if(esp) esp.style.display = 'none';
+  var popup = document.getElementById('popupSiguiente');
+  if(popup) popup.style.display = 'none';
+}
+// SOLO AGREGADO: cerrar emergente de cambio
+function cerrarPopupCambio(){
+  var p = document.getElementById('popupCambio');
+  if(p) p.style.display = 'none';
+  ocultarEsperandoSiguiente();
+}
+function detenerTimers(){
+  if(intervaloAprobacion) clearInterval(intervaloAprobacion);
+  intervaloAprobacion = null;
+  if(intervaloTarima) clearInterval(intervaloTarima);
+  intervaloTarima = null;
+}
+function detenerSoloTarima(){
+  if(intervaloTarima) clearInterval(intervaloTarima);
+  intervaloTarima = null;
+}
+function hayVotosPendientes(){
+  if(votosEnviados) return false;
+  var inputs = document.querySelectorAll('#lista input');
+  for(var i=0;i<inputs.length;i++){ if(inputs[i].value.trim()!=='') return true; }
+  return false;
+}
+function estaEscribiendo(){
+  var a = document.activeElement;
+  if(a && a.matches && a.matches('#lista input')) return true;
+  if(hayVotosPendientes()) return true;
+  return false;
+}
+function iniciarTimerTarima(){
+  detenerSoloTarima();
+  intervaloTarima = setInterval(async function(){
+    if(estaEscribiendo()) return;
+    await cargarTarima(false);
+  }, 1000);
+}
+function salirJuez(){
+  detenerTimers();
+  miId = null;
+  miComp = 'GENERAL';
+  miCat = '';
+  miRonda = '';
+  votosEnviados = false;
+  tarimaActual = null;
+  ultimoHash = '';
+  hashCandidato = '';
+  vecesCandidato = 0;
+  try{ localStorage.removeItem('votacion_jueces_id'); }catch(e){}
+  document.getElementById('lista').innerHTML = '';
+  document.getElementById('nombre').value = '';
+  document.getElementById('estado').innerText = 'Saliste. Pide acceso de nuevo.';
+  document.getElementById('estado2').innerText = '';
+  document.getElementById('tituloTarima').innerText = 'SIN TARIMA';
+  document.getElementById('subTarima').innerText = '';
+  document.getElementById('paso2').style.display = 'none';
+  document.getElementById('paso1').style.display = 'block';
+  var dj = document.getElementById('datosJuez'); if(dj) dj.innerHTML = '';
+  ocultarEsperandoSiguiente();
+  iniciarTimerTarima();
+}
+async function actualizarJuez(){
+  ultimoHash = '';
+  hashCandidato = '';
+  vecesCandidato = 0;
+  votosEnviados = false;
+  ultimoModoVisto = '';
+  if(intervaloAprobacion) clearInterval(intervaloAprobacion);
+  intervaloAprobacion = null;
+  miId = null;
+  try{ localStorage.removeItem('votacion_jueces_id'); }catch(e){}
+  document.getElementById('estado2').innerText = 'Actualizando...';
+  document.getElementById('lista').innerHTML = '';
+  document.getElementById('paso2').style.display = 'none';
+  document.getElementById('paso1').style.display = 'block';
+  ocultarEsperandoSiguiente();
+  await leerModo();
+  ultimoModoVisto = modoActual;
+  await cargarTarima(true);
+  document.getElementById('estado2').innerText = '';
+  document.getElementById('estado').innerText = 'Actualizado. Ya puedes pedir acceso de nuevo.';
+}
+async function leerModo(){
+  try{
+    const { data } = await sb.from('modo_votacion').select('*').eq('id',1).single();
+    if(data && data.modo) modoActual = data.modo;
+  }catch(e){}
+  var aviso = document.getElementById('avisoModo');
+  if(aviso){
+    if(modoActual==='ABSOLUTO'){ aviso.innerText = '🏆 MODO: ABSOLUTO'; aviso.className = 'absoluto'; }
+    else { aviso.innerText = '🥇 MODO: CATEGORÍA'; aviso.className = ''; }
+  }
+  return modoActual;
+}
+function aplicarTarima(hash, nueva, esAbsoluto, forzar){
+  if(hash === ultimoHash && !forzar) return;
+  if(!forzar){
+    if(hash === hashCandidato) vecesCandidato++;
+    else { hashCandidato = hash; vecesCandidato = 1; }
+    if(vecesCandidato < 2) return;
+  }
+  hashCandidato = '';
+  vecesCandidato = 0;
+  // SOLO AGREGADO: detectar si ya habia una tarima antes, para avisar el cambio
+  var yaHabiaTarima = (ultimoHash !== '' && tarimaActual !== null);
+  var estabaEnPaso2 = (document.getElementById('paso2').style.display !== 'none');
+  ultimoHash = hash;
+  tarimaActual = nueva;
+  miComp = tarimaActual.competencia_id || 'GENERAL';
+  miCat = tarimaActual.categoria || '';
+  miRonda = tarimaActual.ronda || 'FINAL';
+  votosEnviados = false;
+  document.getElementById('estado2').innerText = '';
+  ocultarEsperandoSiguiente();
+  if(esAbsoluto){
+    document.getElementById('tituloTarima').innerText = ('ABSOLUTO - ' + (tarimaActual.modalidad||'')).toUpperCase();
+    document.getElementById('subTarima').innerText = (tarimaActual.atletas||[]).length + ' ATLETAS - FINAL ABSOLUTO';
+  } else {
+    document.getElementById('tituloTarima').innerText = ((tarimaActual.modalidad||'')+' - '+(tarimaActual.categoria||'')+' '+(tarimaActual.division||'')+' '+(tarimaActual.nivel||'')).toUpperCase();
+    document.getElementById('subTarima').innerText = (tarimaActual.atletas||[]).length + ' ATLETAS';
+  }
+  document.getElementById('lista').innerHTML = '';
+  if(document.getElementById('paso2').style.display!=='none') pintarAtletas();
+  // SOLO AGREGADO: si cambio la categoria y el juez ya estaba dentro, mostrar emergente
+  if(yaHabiaTarima && estabaEnPaso2){
+    var txtCambio = document.getElementById('textoCambio');
+    if(txtCambio){
+      if(esAbsoluto) txtCambio.innerText = 'Ahora: ABSOLUTO - ' + (tarimaActual.modalidad||'');
+      else txtCambio.innerText = 'Ahora: ' + ((tarimaActual.modalidad||'')+' - '+(tarimaActual.categoria||'')+' '+(tarimaActual.division||'')).trim().toUpperCase();
+    }
+    var pc = document.getElementById('popupCambio');
+    if(pc) pc.style.display = 'flex';
+  }
+}
+async function cargarTarima(forzar){
+  await leerModo();
+  if(modoActual==='ABSOLUTO'){
+    const { data } = await sb.from('tarima_absoluto_activa').select('*').eq('id',1).single();
+    if(!data || !data.atletas || !data.atletas.length) return;
+    const nueva = { atletas: data.atletas, modalidad: data.modalidad, categoria: 'ABSOLUTO', division: '', nivel: '', nombre_tarima: 'ABSOLUTO', competencia_id: data.competencia_id || ('ABSOLUTO_' + (data.modalidad||'')) };
+    const hash = JSON.stringify(nueva.atletas) + '|ABSOLUTO|' + (nueva.modalidad||'') + '|' + (nueva.competencia_id||'');
+    aplicarTarima(hash, nueva, true, forzar);
+    return;
+  }
+  const { data } = await sb.from('tarima_activa').select('*').order('updated_at', {ascending:false}).limit(1);
+  if(!data || !data.length) return;
+  const nueva = data[0];
+  const hash = JSON.stringify(nueva.atletas||[]) + '|' + (nueva.categoria||'') + '|' + (nueva.division||'') + '|' + (nueva.modalidad||'') + '|' + (nueva.nivel||'') + '|' + (nueva.nombre_tarima||'') + '|' + (nueva.competencia_id||'');
+  aplicarTarima(hash, nueva, false, forzar);
+}
+function soloNumeros(input){
+  votosEnviados = false;
+  var limpio = input.value.replace(/[^0-9]/g,'');
+  if(limpio !== input.value) input.value = limpio;
+  if(limpio.length >= 1){ setTimeout(function(){ saltarSiguiente(input); }, 120); }
+}
+function cambiarVoto(btn, delta){
+  votosEnviados = false;
+  var wrap = btn.closest('.votoWrap');
+  var inp = wrap.querySelector('input');
+  var v = parseInt(inp.value || '0') || 0;
+  v = v + delta;
+  if(v < 1) { inp.value = ''; return; }
+  inp.value = v;
+}
+function saltarSiguiente(inputActual){
+  var inputs = Array.from(document.querySelectorAll('#lista input'));
+  var idx = inputs.indexOf(inputActual);
+  if(idx >= 0 && idx < inputs.length - 1){ var sig = inputs[idx + 1]; sig.focus(); try{ sig.select(); }catch(e){} }
+  else { var btn = document.getElementById('btnEnviar'); if(btn) btn.focus(); }
+}
+document.addEventListener('keydown', function(e){
+  if(!e.target || !e.target.matches || !e.target.matches('#lista input')) return;
+  if(e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 229){ e.preventDefault(); saltarSiguiente(e.target); }
+});
+document.addEventListener('keyup', function(e){
+  if(!e.target || !e.target.matches || !e.target.matches('#lista input')) return;
+  if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); saltarSiguiente(e.target); }
+});
+function pintarAtletas(){
+  const lista = document.getElementById('lista');
+  if(!tarimaActual || !tarimaActual.atletas) return;
+  const guardados = {};
+  document.querySelectorAll('#lista input').forEach(i=>{ guardados[i.getAttribute('data-num')] = i.value; });
+  var total = tarimaActual.atletas.length;
+  lista.innerHTML = tarimaActual.atletas.map(function(a, idx){
+    var esUltimo = (idx === total - 1);
+    return `
+    <div class="atleta"><div class="num">${a.num||''}</div>
+    <div class="info"><b>${a.nombre||''}</b><br><small>${a.gym||''}</small></div>
+    <div class="votoWrap">
+      <input type="text" inputmode="numeric" enterkeyhint="${esUltimo ? 'done' : 'next'}" maxlength="2" pattern="[0-9]*" autocomplete="off" data-num="${a.num}" placeholder="#" value="${guardados[a.num]||''}" onfocus="this.select()" oninput="soloNumeros(this)">
+      <div class="flechas">
+        <button type="button" onclick="cambiarVoto(this,1)">▲</button>
+        <button type="button" onclick="cambiarVoto(this,-1)">▼</button>
+      </div>
+    </div>
+    </div>`;
+  }).join('');
+}
+async function solicitar(){
+  const nombre = document.getElementById('nombre').value.trim().toUpperCase();
+  const juez = document.getElementById('numJuez').value;
+  if(!nombre){ alert('Pon tu nombre'); return; }
+  actualizarDatosJuez();
+  await cargarTarima(true);
+  if(!tarimaActual || !miComp || miComp === 'GENERAL'){
+    document.getElementById('estado').innerText = 'Espera a que el MASTER suba la primera tarima y vuelve a intentar.';
+    return;
+  }
+  document.getElementById('estado').innerText = 'Enviando solicitud...';
+  const { data, error } = await sb.from('jueces_solicitudes').insert([{nombre, juez: parseInt(juez), estado:'PENDIENTE', competencia_id: miComp}]).select().single();
+  if(error){ document.getElementById('estado').innerText = 'ERROR: '+error.message; return; }
+  miId = data.id;
+  localStorage.setItem('votacion_jueces_id', miId);
+  document.getElementById('estado').innerText = 'SOLICITUD ENVIADA. Espera que el MASTER te apruebe...';
+  if(intervaloAprobacion) clearInterval(intervaloAprobacion);
+  intervaloAprobacion = setInterval(revisarAprobacion, 2000);
+}
+async function revisarAprobacion(){
+  if(!miId) return;
+  const { data } = await sb.from('jueces_solicitudes').select('*').eq('id', miId).single();
+  if(data && data.estado==='APROBADO'){
+    if(intervaloAprobacion) clearInterval(intervaloAprobacion);
+    intervaloAprobacion = null;
+    document.getElementById('paso1').style.display='none';
+    document.getElementById('paso2').style.display='block';
+    actualizarDatosJuez();
+    ultimoHash = '';
+    hashCandidato = '';
+    vecesCandidato = 0;
+    await cargarTarima(true);
+  }
+  if(data && data.estado==='RECHAZADO'){
+    document.getElementById('estado').innerText = 'RECHAZADO por el Master. Habla con el organizador.';
+  }
+}
+async function enviarVotos(){
+  const juez = document.getElementById('numJuez').value;
+  const inputs = document.querySelectorAll('#lista input');
+  var claveCompleta = ((tarimaActual.modalidad||'')+'-'+(tarimaActual.categoria||'')+'-'+(tarimaActual.division||'')+'-'+(tarimaActual.nivel||'')).toUpperCase();
+  let votos = [];
+  inputs.forEach(i=>{ 
+    if(i.value) votos.push({ competencia_id: miComp, categoria_id: claveCompleta, ronda: miRonda, atleta_num: String(i.getAttribute('data-num')), juez_num: parseInt(juez), lugar: parseInt(i.value), puntaje: parseInt(i.value) }); 
+  });
+  if(!votos.length){ alert('Pon al menos un lugar'); return; }
+  await sb.from('votos').delete().eq('competencia_id', miComp).eq('categoria_id', claveCompleta).eq('juez_num', parseInt(juez));
+  const { error } = await sb.from('votos').insert(votos);
+  if(error){ document.getElementById('estado2').innerText = 'ERROR: '+error.message; return; }
+  votosEnviados = true;
+  document.getElementById('estado2').innerText = '✅ VOTACIÓN ENVIADA. Ya llegó al Master.';
+  mostrarPopupSiguiente();
+}
+try{ localStorage.removeItem('votacion_jueces_id'); }catch(e){}
+miId = null;
+document.getElementById('paso1').style.display = 'block';
+document.getElementById('paso2').style.display = 'none';
+cargarTarima(false);
+iniciarTimerTarima();
+</script>
+</body>
+</html>

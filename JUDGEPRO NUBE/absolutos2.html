@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUDGEPRO - ABSOLUTOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F6F7F9;color:#0B1A2E;font-family:'Inter',Arial,sans-serif}
+.header{background:#fff;padding:14px 16px;border-bottom:1px solid #E5E7EB;display:grid;grid-template-columns:170px 1fr 170px;align-items:center;gap:16px}
+.logoTopLeft img{width:170px;max-width:48vw;height:auto;display:block}
+.headerCentro{text-align:center}
+#tituloPantalla{display:block;font-family:'Manrope',sans-serif;font-weight:800;font-size:30px;letter-spacing:.5px}
+#subEvento{display:block;font-size:12px;color:#6B7280;font-weight:700;letter-spacing:1px;margin-top:4px;text-transform:uppercase}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+.barra{background:#fff;border:1px solid #E5E7EB;border-top:3px solid #00ABE8;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;box-shadow:0 4px 14px rgba(11,26,46,.06)}
+.btn{border:none;padding:9px 13px;font-weight:800;font-size:11px;cursor:pointer;border-radius:999px;white-space:nowrap;color:#fff;background:#0B1A2E}
+.btn-crear{background:#00ABE8}.btn-editar{background:#F59E0B}.btn-eliminar{background:#E53E3E}.btn-cargar{background:#8B5CF6}.btn-importar{background:#06B6D4}.btn-exportar{background:#00C853}.btn-imprimir{background:#334155}.btn-copiar{background:#38BDF8}.btn-light{background:#fff;color:#0B1A2E;border:1px solid #E5E7EB}
+.btn-terminar{background:#00C853}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:14px;overflow:hidden;margin:14px 0}
+.card-head{background:#334155;color:#fff;padding:12px 14px;font-weight:800;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+.card-sub{background:#00ABE8;color:#fff;padding:8px 14px;font-weight:800;font-family:'Manrope',sans-serif;font-size:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+table{width:100%;border-collapse:collapse;background:#fff;table-layout:fixed}
+th{background:#0B1A2E;color:#fff;padding:8px 4px;font-size:10px;text-align:center}
+td{background:#fff;padding:7px 4px;border:1px solid #E5E7EB;text-align:center;font-size:13px;font-weight:600}
+td.nombre,td.gym{text-align:left;padding-left:10px}
+.badge{display:inline-block;background:#D1FAE5;color:#059669;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.badge-pend{background:#FEF3C7;color:#D97706}
+.vacio{text-align:center;color:#6B7280;padding:30px}
+.crono-num{background:#0B1A2E;color:#fff;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+tr.fila-en-vivo td{background:#E0F2FE!important;border-color:#7DD3FC}
+tr.fila-competida td{background:#F1F5F9!important;color:#94A3B8}
+tr.fila-competida td.nombre b{color:#64748B}
+.badge-en-vivo{background:#DBEAFE;color:#1D4ED8}
+.badge-completada{background:#E2E8F0;color:#475569}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:700px){.header{grid-template-columns:130px 1fr 0px}.logoTopLeft img{width:130px}#tituloPantalla{font-size:22px}}
+@media print{.barra,.no-print{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="header">
+<div class="logoTopLeft"><img src="logo.png" alt="JudgePro" onerror="this.style.display='none'"></div>
+<div class="headerCentro"><span id="tituloPantalla">ABSOLUTOS</span><span id="subEvento">MR QUITO - QUITO</span></div><div></div>
+</div>
+<div class="wrap">
+<div class="barra">
+<button class="btn btn-crear" onclick="cargar()">↻ ACTUALIZAR</button>
+<button class="btn btn-importar" onclick="location.href='master.html'">← VOLVER</button>
+<button class="btn btn-copiar" onclick="location.href='categorias.html'">📋 CATEGORIAS</button>
+<button class="btn btn-imprimir" onclick="window.print()">🖨️ IMPRIMIR</button>
+<span style="margin-left:auto;font-size:11px;font-weight:800;color:#00ABE8" id="info">Cargando...</span>
+</div>
+
+<div class="card">
+<div class="card-head">01 · ORDEN DE COMPETENCIA · CRONOGRAMA DE ABSOLUTOS</div>
+<div class="card-sub"><span>FINALES ABSOLUTAS</span><span id="totalMod">0 MODALIDADES</span></div>
+<div id="cronograma"></div>
+</div>
+
+<div class="card">
+<div class="card-head">02 · LISTADO DE COMPETENCIA · ATLETAS POR MODALIDAD</div>
+<div class="card-sub"><span>QUIENES COMPITEN POR EL ABSOLUTO</span><span id="totalAtletas">0 CAMPEONES</span></div>
+<div id="listado"></div>
+</div>
+<p style="text-align:center;color:#6B7280;font-size:12px">JudgePro · Fernando Arriaga · © 2026</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient("https://nllhbcgwfzizouccnsvt.supabase.co","sb_publishable_C2TnH48h6VxphrgH6S-b8Q_XesvbebE");
+</script>
+<script>
+function getCompId(){
+  try{
+    var id = localStorage.getItem('judgepro_competencia_activa_id') || '';
+    if(id) return id;
+    // RECUPERAR ID SI SE BORRÓ - busca en las otras llaves que usa el MASTER
+    try{
+      var cfg = JSON.parse(localStorage.getItem('easy_competencia')||'{}');
+      if(cfg.id) id = cfg.id;
+      else if(cfg.competencia_id) id = cfg.competencia_id;
+      else if(cfg.compId) id = cfg.compId;
+    }catch(e){}
+    if(!id) id = localStorage.getItem('competencia_id') || localStorage.getItem('comp_id') || localStorage.getItem('bw_competencia_activa_id') || '';
+    if(!id){
+      try{ id = new URLSearchParams(location.search).get('comp') || new URLSearchParams(location.search).get('id') || ''; }catch(e){}
+    }
+    if(!id){
+      // Último recurso: busca cualquier llave bw_absolutos__<id> que haya quedado
+      for(var i=0;i<localStorage.length;i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf('bw_absolutos__')===0 && k.length > 'bw_absolutos__'.length){
+          id = k.replace('bw_absolutos__','');
+          break;
+        }
+      }
+    }
+    if(id){
+      try{ localStorage.setItem('judgepro_competencia_activa_id', id); }catch(e){}
+      return id;
+    }
+    return '';
+  }catch(e){ return ''; }
+}
+function leerAbsolutos(){
+  var id=getCompId(), arr=[];
+  var ver=function(txt){ try{ var a=JSON.parse(txt||'[]'); if(Array.isArray(a)) a.forEach(function(x){ var key=(x.tarimaKey||'')+'|'+(x.nombre||'').toUpperCase().trim(); if(!arr.some(function(y){ return ((y.tarimaKey||'')+'|'+(y.nombre||'').toUpperCase().trim())===key; })) arr.push(x); }); }catch(e){} };
+  ver(localStorage.getItem('bw_absolutos'));
+  if(id) ver(localStorage.getItem('bw_absolutos__'+id));
+  // TAMBIÉN LEE TODAS LAS LLAVES bw_absolutos__* POR SI EL ID CAMBIÓ O SE BORRÓ
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k && k.indexOf('bw_absolutos__')===0) ver(localStorage.getItem(k));
+    }
+  }catch(e){}
+  return arr;
+}
+function getOrdenGuardado(modalidades){
+  var id=getCompId();
+  try{ var g=JSON.parse(localStorage.getItem('bw_absolutos_orden__'+id)||'[]'); if(Array.isArray(g)&&g.length) return g; }catch(e){}
+  return modalidades;
+}
+function guardarOrden(orden){
+  var id=getCompId();
+  try{ localStorage.setItem('bw_absolutos_orden__'+id, JSON.stringify(orden)); localStorage.setItem('bw_absolutos_orden', JSON.stringify(orden)); }catch(e){}
+}
+function leerEstados(){
+  var id=getCompId();
+  try{
+    var t=localStorage.getItem('bw_absolutos_estado__'+id) || localStorage.getItem('bw_absolutos_estado') || '{}';
+    var o=JSON.parse(t||'{}'); return (o&&typeof o==='object')?o:{};
+  }catch(e){ return {}; }
+}
+function guardarEstados(o){
+  var id=getCompId();
+  try{ localStorage.setItem('bw_absolutos_estado', JSON.stringify(o)); if(id) localStorage.setItem('bw_absolutos_estado__'+id, JSON.stringify(o)); }catch(e){}
+}
+function getEstado(mod){ var e=leerEstados(); return e[mod]||'pendiente'; }
+function agrupar(){
+  var arr=leerAbsolutos();
+  var grupos={};
+  arr.forEach(function(a){
+    var mod=(a.modalidad||'SIN MODALIDAD').toUpperCase();
+    if(!grupos[mod]) grupos[mod]=[];
+    grupos[mod].push(a);
+  });
+  var modalidades=Object.keys(grupos);
+  modalidades=getOrdenGuardado(modalidades);
+  Object.keys(grupos).forEach(function(m){ if(modalidades.indexOf(m)===-1) modalidades.push(m); });
+  modalidades=modalidades.filter(function(m){ return grupos[m]; });
+  guardarOrden(modalidades);
+  return {grupos:grupos, modalidades:modalidades, total:arr.length};
+}
+function mover(mod, dir){
+  var d=agrupar(); var mods=d.modalidades; var i=mods.indexOf(mod); var j=i+dir;
+  if(j<0||j>=mods.length) return;
+  var tmp=mods[i]; mods[i]=mods[j]; mods[j]=tmp;
+  guardarOrden(mods); render();
+}
+function terminarAbsoluto(mod){
+  if(!confirm('¿Terminar?\n\n'+mod+' ABSOLUTO\n\nQuedará marcada como ✅ COMPLETADA.')) return;
+  var est=leerEstados();
+  est[mod]='competida';
+  guardarEstados(est);
+  render();
+}
+async function mandarATarima(mod){
+  var d=agrupar();
+  var atletas=(d.grupos[mod]||[]).map(function(a){ return { numero:a.num||'', num:a.num||'', nombre:a.nombre, gym:a.gym||'', categoria:a.categoria||'', division:a.division||'' }; });
+  if(!atletas.length){ alert('Sin atletas en '+mod); return; }
+  if(!confirm('¿Mandar a competir?\n\n'+mod+' ABSOLUTO\n'+atletas.length+' atletas\n\nSe abrirá la hoja de ABSOLUTO.')) return;
+  try{
+    var id=getCompId();
+    localStorage.setItem('bw_absoluto_activo_modalidad', mod);
+    if(id) localStorage.setItem('bw_absoluto_activo_modalidad__'+id, mod);
+    var tarima = { modalidad: mod, categoria: 'ABSOLUTO', division: '', nivel: '', categoria_id: mod + '-ABSOLUTO', atletas: atletas, actualizado: Date.now() };
+    localStorage.setItem('tarima_activa', JSON.stringify(tarima));
+    localStorage.setItem('bw_tarima_activa', JSON.stringify(tarima));
+    if(id){ localStorage.setItem('tarima_activa__'+id, JSON.stringify(tarima)); localStorage.setItem('bw_tarima_activa__'+id, JSON.stringify(tarima)); }
+    var est=leerEstados();
+    Object.keys(est).forEach(function(k){ if(est[k]==='en_vivo') est[k]='competida'; });
+    est[mod]='en_vivo';
+    guardarEstados(est);
+
+    // COMO EL MASTER: guarda en las 2 tablas para que JUEZ y PUNTUACION vean lo mismo
+    try{
+      var r1 = await sb.from('modo_votacion').update({modo:'ABSOLUTO'}).eq('id',1);
+      if(r1.error) throw new Error('modo_votacion: ' + r1.error.message);
+
+      // 1) Tabla que lee el JUEZ
+      var r2 = await sb.from('tarima_absoluto_activa').upsert([{
+        id: 1,
+        modalidad: mod,
+        competencia_id: id || null,
+        atletas: atletas,
+        updated_at: new Date().toISOString()
+      }], {onConflict:'id'});
+      if(r2.error) throw new Error('tarima_absoluto_activa: ' + r2.error.message);
+
+// 2) Tabla que lee la PUNTUACION normal / master - SIN mandar id
+var datosTarima = {
+  modalidad: mod,
+  categoria: 'ABSOLUTO',
+  division: '',
+  nivel: '',
+  competencia_id: id || null,
+  atletas: atletas,
+  updated_at: new Date().toISOString()
+};
+// Primero busca si ya hay una tarima para esta competencia
+var q = await sb.from('tarima_activa').select('id').eq('competencia_id', id).limit(1);
+if(q.data && q.data.length){
+  var r3 = await sb.from('tarima_activa').update(datosTarima).eq('competencia_id', id);
+  if(r3.error) throw new Error('tarima_activa update: ' + r3.error.message);
+} else {
+  var r3 = await sb.from('tarima_activa').insert([datosTarima]);
+  if(r3.error) throw new Error('tarima_activa insert: ' + r3.error.message);
+}
+
+    }catch(e){ alert('❌ ERROR NUBE ABSOLUTO: ' + (e.message||e)); return; }
+  }catch(e){}
+  location.href='hoja-puntuacion-absoluto.html';
+}
+function eliminarCampeon(nombre, tarimaKey){
+  if(!confirm('¿Eliminar de Absolutos?\n\n'+nombre+'\n\nEsto NO borra su resultado en Master, solo lo saca de la lista de Absolutos.')) return;
+  var id=getCompId();
+  var arr=leerAbsolutos().filter(function(a){ return !(((a.tarimaKey||'')+'|'+(a.nombre||'').toUpperCase().trim())===((tarimaKey||'')+'|'+(nombre||'').toUpperCase().trim())); });
+  try{
+    localStorage.setItem('bw_absolutos', JSON.stringify(arr));
+    if(id) localStorage.setItem('bw_absolutos__'+id, JSON.stringify(arr));
+  }catch(e){}
+  render();
+}
+function cargar(){
+  // ACTUALIZAR AHORA SÍ RECUPERA EL ID Y VUELVE A LEER TODO DESDE CERO
+  getCompId();
+  render();
+  var infoEl=document.getElementById('info');
+  if(infoEl) infoEl.innerText = infoEl.innerText + ' · Actualizado ' + new Date().toLocaleTimeString();
+}
+function render(){
+  var d=agrupar();
+  var id=getCompId();
+  document.getElementById('info').innerText='Comp: '+id+' | '+d.total+' campeones | '+d.modalidades.length+' modalidades';
+  document.getElementById('totalMod').innerText=d.modalidades.length+' MODALIDADES';
+  document.getElementById('totalAtletas').innerText=d.total+' CAMPEONES';
+  try{
+    var cfg=JSON.parse(localStorage.getItem('easy_competencia')||'{}');
+    if(cfg.nombre) document.getElementById('subEvento').innerText=(cfg.nombre+' - '+(cfg.lugar||cfg.ciudad||'QUITO')).toUpperCase();
+  }catch(e){}
+  if(!d.modalidades.length){
+    document.getElementById('cronograma').innerHTML='<p class="vacio">No hay campeones todavía.<br>Ve a MASTER, guarda un 1er lugar y vuelve aquí.<br><br>Master guarda en <b>bw_absolutos</b>.</p>';
+    document.getElementById('listado').innerHTML='<p class="vacio">Sin listado.</p>';
+    return;
+  }
+  var htmlC='<table><tr><th style="width:60px">ORDEN</th><th>MODALIDAD ABSOLUTA</th><th style="width:90px">ATLETAS</th><th style="width:220px">ACCIONES</th></tr>';
+  d.modalidades.forEach(function(mod, idx){
+    var cant=d.grupos[mod].length;
+    var est=getEstado(mod);
+    var claseFila = est==='en_vivo' ? 'fila-en-vivo' : (est==='competida' ? 'fila-competida' : '');
+    var etiqueta = est==='en_vivo' ? '<br><span class="badge badge-en-vivo">● EN VIVO</span>' : (est==='competida' ? '<br><span class="badge badge-completada">✅ COMPLETADA</span>' : '');
+    var btnCompetir;
+    if(est==='competida'){
+      btnCompetir='<button class="btn btn-light" disabled>✅ COMPLETADA</button>';
+    } else if(est==='en_vivo'){
+      btnCompetir='<button class="btn btn-crear" onclick="mandarATarima(\''+mod.replace(/'/g,"\\'")+'\')">En Vivo →</button> <button class="btn btn-terminar" onclick="terminarAbsoluto(\''+mod.replace(/'/g,"\\'")+'\')">✓ Terminar</button>';
+    } else {
+      btnCompetir='<button class="btn btn-crear" onclick="mandarATarima(\''+mod.replace(/'/g,"\\'")+'\')">Competir →</button>';
+    }
+    htmlC+='<tr class="'+claseFila+'"><td><span class="crono-num">'+(idx+1)+'</span></td><td class="nombre"><b>'+mod+' - ABSOLUTO</b><br><small style="color:#6B7280">Final Absoluta · '+cant+' campeones</small>'+etiqueta+'</td><td><span class="badge">'+cant+' ATLETAS</span></td><td><button class="btn btn-light" onclick="mover(\''+mod.replace(/'/g,"\\'")+'\',-1)">↑</button> <button class="btn btn-light" onclick="mover(\''+mod.replace(/'/g,"\\'")+'\',1)">↓</button> '+btnCompetir+'</td></tr>';
+  });
+  htmlC+='</table>';
+  document.getElementById('cronograma').innerHTML=htmlC;
+
+  var htmlL='';
+  d.modalidades.forEach(function(mod, idx){
+    var est2=getEstado(mod);
+    var claseFila2 = est2==='en_vivo' ? 'fila-en-vivo' : (est2==='competida' ? 'fila-competida' : '');
+    var btn2;
+    if(est2==='competida'){
+      btn2='<button class="btn btn-light" disabled>✅ COMPLETADA</button>';
+    } else if(est2==='en_vivo'){
+      btn2='<button class="btn btn-crear" onclick="mandarATarima(\''+mod.replace(/'/g,"\\'")+'\')">En Vivo →</button> <button class="btn btn-terminar" onclick="terminarAbsoluto(\''+mod.replace(/'/g,"\\'")+'\')">✓ Terminar</button>';
+    } else {
+      btn2='<button class="btn btn-crear" onclick="mandarATarima(\''+mod.replace(/'/g,"\\'")+'\')">Competir →</button>';
+    }
+    htmlL+='<div style="padding:12px 14px;background:#F6F7F9;font-weight:800;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>'+(idx+1)+'. '+mod+' - ABSOLUTO'+(est2==='competida'?' ✅':(est2==='en_vivo'?' ● EN VIVO':''))+'</span>'+btn2+'</div>';
+    htmlL+='<table><tr><th style="width:60px">NRO</th><th style="text-align:left">NOMBRE</th><th style="text-align:left">GYM</th><th>CATEGORIA ORIGEN</th><th style="width:120px">ESTADO</th><th style="width:110px">ACCIONES</th></tr>';
+    d.grupos[mod].forEach(function(a){
+      htmlL+='<tr class="'+claseFila2+'"><td style="color:#00ABE8;font-weight:800">'+(a.num||'-')+'</td><td class="nombre"><b>'+(a.nombre||'')+'</b></td><td class="gym">'+(a.gym||'')+'</td><td>'+(a.categoria||'')+' '+(a.division||'')+'</td><td><span class="badge">Campeón</span></td><td><button class="btn btn-eliminar" onclick="eliminarCampeon(\''+(a.nombre||'').replace(/'/g,"\\'")+'\',\''+(a.tarimaKey||'').replace(/'/g,"\\'")+'\')">🗑️ Eliminar</button></td></tr>';
+    });
+    htmlL+='</table>';
+  });
+  document.getElementById('listado').innerHTML=htmlL;
+}
+window.addEventListener('storage', function(){ render(); });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JudgePro - Configurar Competencia</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#F6F7F9;padding:20px}
+  .top-logo{text-align:left;margin-bottom:6px;background:#F6F7F9}
+  .top-logo img{width:170px;max-width:48vw;height:auto;display:block;background:#F6F7F9;border:none;box-shadow:none}
+  @media(max-width:480px){ .top-logo img{width:130px} }
+  .container{max-width:900px;margin:0 auto;text-align:center}
+  h1{font-size:24px;font-weight:900;margin:10px 0 25px;letter-spacing:1px;color:#0B1A2E}
+  .box{border:none;border-radius:20px;padding:25px;text-align:left;background:#fff;box-shadow:0 10px 30px rgba(11,26,46,.08)}
+  label{display:block;font-weight:800;font-size:13px;margin:15px 0 5px;color:#0B1A2E}
+  input,select{width:100%;padding:14px;font-size:16px;border:1px solid #E5E7EB;background:#F6F7F9;border-radius:12px;outline:none;color:#0B1A2E}
+  input:focus,select:focus{border-color:#00ABE8;background:#fff}
+  button{width:100%;padding:15px;margin-top:20px;font-size:17px;font-weight:900;background:#00ABE8;color:#fff;border:none;border-radius:999px;cursor:pointer}
+  button:hover{background:#0095cc}
+  #ok{color:#22C55E;font-weight:700;text-align:center;margin-top:10px;display:none}
+  .footer{margin-top:25px;text-align:center;color:#6B7280;font-size:12px;line-height:1.6}
+  .footer b{color:#0B1A2E}
+  .btnAjustes{background:#0B1A2E !important;color:#fff !important;border:none !important}
+  .btnAjustes:hover{background:#1a2f4a !important}
+  .textoBase{font-size:12px;color:#6B7280;text-align:center;margin-top:8px;line-height:1.5}
+  .btnEncerar{background:#E53E3E !important;color:#fff !important;border:none !important;font-size:16px !important}
+  .btnEncerar:hover{background:#c92f2f !important}
+  .btnVolver{background:#fff !important;color:#0B1A2E !important;border:1px solid #E5E7EB !important;font-size:14px !important}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+  .grid2 .full{grid-column:1 / -1}
+  .gridBotones{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+  .gridBotones > div{border-top:2px dashed #E5E7EB;padding-top:5px}
+  @media(max-width:700px){
+    .grid2{grid-template-columns:1fr}
+    .grid2 .full{grid-column:1}
+    .gridBotones{grid-template-columns:1fr}
+    .container{max-width:600px}
+  }
+  .logosBox{border:2px dashed #00ABE8;background:#F0F9FF;border-radius:16px;padding:16px;margin-top:20px}
+  .logosBox h3{font-size:14px;color:#0B1A2E;text-align:center;margin-bottom:4px}
+  .logosBox p{font-size:12px;color:#6B7280;text-align:center;margin-bottom:12px}
+  .logosGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){ .logosGrid{grid-template-columns:1fr} }
+  .logoSlot{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:12px;text-align:center}
+  .logoSlot label{margin-top:0}
+  .logoSlot input[type=file]{padding:8px;font-size:13px}
+  .preview{width:100%;max-width:180px;height:90px;object-fit:contain;display:none;margin:10px auto 0;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:6px}
+  .preview.show{display:block}
+  .btnQuitar{padding:8px !important;font-size:12px !important;margin-top:8px !important;background:#E53E3E !important;display:none}
+  .btnQuitar.show{display:block}
+  .modoBox{border:2px dashed #00ABE8;background:#F0F9FF;border-radius:16px;padding:18px;text-align:center}
+  .modoBox h3{font-size:14px;color:#0B1A2E;margin-bottom:6px}
+  .modoBox p{font-size:12px;color:#6B7280;margin-bottom:14px;line-height:1.5}
+  .switchRow{display:flex;align-items:center;justify-content:center;gap:12px}
+  .switchLabel{font-weight:900;font-size:13px;color:#0B1A2E;letter-spacing:.5px}
+  .switchLabel.off{color:#9CA3AF}
+  .switchLabel.on{color:#00ABE8}
+  .switch{position:relative;width:78px;height:38px;flex-shrink:0;cursor:pointer}
+  .switch input{opacity:0;width:0;height:0;position:absolute}
+  .slider{position:absolute;inset:0;background:#D1D5DB;border-radius:999px;transition:.3s;box-shadow:inset 0 2px 6px rgba(0,0,0,.15)}
+  .slider:before{content:"";position:absolute;width:30px;height:30px;left:4px;top:4px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .switch input:checked + .slider{background:#00ABE8;box-shadow:0 0 0 3px rgba(0,171,232,.18), inset 0 2px 6px rgba(0,0,0,.1)}
+  .switch input:checked + .slider:before{transform:translateX(40px)}
+  .switchIcon{position:absolute;top:50%;transform:translateY(-50%);font-size:16px;z-index:2;pointer-events:none;transition:.3s}
+  .iconManual{left:10px;opacity:1}
+  .iconAuto{right:9px;opacity:.45}
+  .switch input:checked ~ .iconManual{opacity:.45}
+  .switch input:checked ~ .iconAuto{opacity:1}
+  .juecesBox{border:2px dashed #0B1A2E;background:#FFF9E6;border-radius:16px;padding:18px;margin-top:20px;display:none}
+  .juecesBox.show{display:block}
+  .juecesBox h3{font-size:14px;color:#0B1A2E;text-align:center;margin-bottom:4px}
+  .juecesBox p{font-size:12px;color:#6B7280;text-align:center;margin-bottom:12px;line-height:1.5}
+  .juecesFila{display:flex;gap:10px;align-items:end}
+  .juecesFila > div{flex:1}
+  .btnRegistrar{background:#0B1A2E !important;margin-top:0 !important;padding:14px !important;font-size:14px !important}
+  .listaJueces{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .filaJuez{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:10px 12px}
+  .filaJuez b{font-size:14px;color:#0B1A2E}
+  .filaJuez small{font-size:11px;color:#6B7280;display:block}
+  .filaJuez .acciones{display:flex;gap:6px;flex-shrink:0}
+  .btnMini{width:auto !important;padding:7px 10px !important;margin:0 !important;font-size:12px !important;border-radius:999px !important}
+  .btnEditar{background:#00ABE8 !important}
+  .btnBorrar{background:#E53E3E !important}
+  .vacioJueces{text-align:center;font-size:12px;color:#9CA3AF;padding:12px}
+  .modalFondo{position:fixed;inset:0;background:rgba(11,26,46,.55);display:none;align-items:center;justify-content:center;z-index:999;padding:16px}
+  .modalFondo.show{display:flex}
+  .modal{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal h3{font-size:17px;color:#0B1A2E;text-align:center;margin-bottom:4px}
+  .modal p{font-size:12px;color:#6B7280;text-align:center;margin-bottom:14px}
+  .modalFila{display:flex;gap:10px;margin-top:12px}
+  .btnCancelar{background:#E5E7EB !important;color:#0B1A2E !important}
+  .btnGuardarJuez{background:#00ABE8 !important}
+  .reglamentoBox{border:2px dashed #8B5CF6;background:#F5F3FF;border-radius:16px;padding:18px;margin-top:20px;text-align:center}
+  .reglamentoBox h3{font-size:14px;color:#0B1A2E;text-align:center;margin-bottom:4px}
+  .reglamentoBox p{font-size:12px;color:#6B7280;text-align:center;margin-bottom:12px;line-height:1.5}
+  .reglamentoBox label{margin-top:12px;text-align:left}
+  .reglamentoBox small{font-size:11px;color:#6B7280;line-height:1.5;display:block;margin-top:6px}
+  .reglamentoPersonalizado{display:none;background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:12px;margin-top:12px;text-align:left}
+  .reglamentoPersonalizado.show{display:block}
+  .btnCargarManual{background:#0B1A2E !important;margin-top:14px !important;padding:14px !important;font-size:14px !important}
+  .reglamentoFila{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:stretch;margin:10px 0 0}
+  .manualCargado{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;justify-content:center;min-height:64px}
+  .manualCargado b{font-size:14px;color:#0B1A2E;line-height:1.3}
+  .manualCargado small{font-size:11px;color:#6B7280;display:block;margin-top:3px;line-height:1.4}
+  .manualCargado.desactivado{opacity:.55}
+  .manualCargado.desactivado b{color:#9CA3AF}
+  .switchMiniWrap{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:118px;min-height:64px}
+  .switchMiniRow{display:flex;align-items:center;gap:8px}
+  .switchMiniTexto{font-size:13px;color:#0B1A2E;font-weight:400;white-space:nowrap}
+  .switchMiniTexto.off{color:#0B1A2E}
+  .switchMiniTexto.on{color:#0B1A2E}
+  .switchIOS{position:relative;width:56px;height:30px;flex-shrink:0;cursor:pointer;display:inline-block}
+  .switchIOS input{opacity:0;width:0;height:0;position:absolute}
+  .sliderIOS{position:absolute;inset:0;background:#fff;border:1.5px solid #9CA3AF;border-radius:999px;transition:.25s}
+  .sliderIOS:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:2.5px;background:#4B5563;border-radius:50%;transition:.25s}
+  .switchIOS input:checked + .sliderIOS{background:#00ABE8;border-color:#00ABE8}
+  .switchIOS input:checked + .sliderIOS:before{transform:translateX(26px);background:#fff}
+</style>
+</head>
+<body>
+<div class="top-logo">
+  <img src="logo.png" alt="JudgePro" onerror="this.style.display='none'">
+</div>
+<div class="container">
+  <h1>CONFIGURAR COMPETENCIA</h1>
+  <div class="box">
+    <div class="grid2">
+      <div>
+        <label>NOMBRE DEL EVENTO</label>
+        <input id="nombre" placeholder="Ej: MISS & MISTER QUITO 2026">
+      </div>
+      <div>
+        <label>LUGAR DEL EVENTO</label>
+        <input id="lugar" placeholder="Ej: Teatro Nacional, Quito">
+      </div>
+      <div>
+        <label>TIPO DE CAMPEONATO</label>
+        <select id="tipo">
+          <option value="">Selecciona...</option>
+          <option>NACIONAL</option>
+          <option>PROVINCIAL</option>
+          <option>REGIONAL</option>
+          <option>INTERNACIONAL</option>
+          <option>LOCAL / OPEN</option>
+        </select>
+      </div>
+      <div>
+        <label>FECHA DEL EVENTO</label>
+        <input type="date" id="fecha">
+      </div>
+      <div class="full">
+        <label>CIUDAD / PROVINCIA</label>
+        <input id="ciudad" placeholder="Ej: Quito, Pichincha">
+      </div>
+      <div class="full">
+        <div class="modoBox">
+          <h3>MODO DE COMPETENCIA</h3>
+          <p>Escoge cómo se ingresan los votos: <b style="color:#0B1A2E">✋ Manual</b> los escribes tú en la hoja, <b style="color:#00ABE8">🤖 Automático</b> los jueces votan desde su celular.</p>
+          <div class="switchRow">
+            <span class="switchLabel off" id="labelManual">✋ MANUAL</span>
+            <label class="switch">
+              <input type="checkbox" id="switchModo" onchange="actualizarModo()">
+              <span class="slider"></span>
+              <span class="switchIcon iconManual">✋</span>
+              <span class="switchIcon iconAuto">🤖</span>
+            </label>
+            <span class="switchLabel on" id="labelAuto">🤖 AUTOMÁTICO</span>
+          </div>
+        </div>
+      </div>
+      <div class="full">
+        <div class="juecesBox" id="juecesBox">
+          <h3>👨‍⚖️ JUECES - MODO MANUAL</h3>
+          <p>Registra los jueces que van a calificar. Estos nombres van a aparecer en la Hoja de Competencia (Master) donde dice J1, J2, J3.</p>
+          <div class="juecesFila">
+            <div>
+              <label style="margin-top:0">NÚMERO DE JUECES</label>
+              <select id="numJueces" onchange="cambiarNumJueces()">
+                <option value="1">1 Juez</option>
+                <option value="2">2 Jueces</option>
+                <option value="3">3 Jueces</option>
+                <option value="4">4 Jueces</option>
+                <option value="5" selected>5 Jueces</option>
+                <option value="6">6 Jueces</option>
+                <option value="7">7 Jueces</option>
+                <option value="8">8 Jueces</option>
+                <option value="9">9 Jueces</option>
+              </select>
+            </div>
+            <div style="flex:1.2">
+              <button type="button" class="btnRegistrar" onclick="abrirModalJuez()">＋ REGISTRAR JUEZ</button>
+            </div>
+          </div>
+          <div class="listaJueces" id="listaJueces"></div>
+          <p id="avisoJueces" style="font-size:11px;margin-top:8px">💡 Tip: Si escoges 5 jueces, debes registrar 5 nombres. Si falta uno, Master mostrará J4, J5 vacío.</p>
+        </div>
+      </div>
+      <div class="full">
+        <div class="logosBox">
+          <h3>🖼️ LOGOS DEL EVENTO (OPCIONAL)</h3>
+          <p>Estos logos se imprimirán en las Actas del evento que se esté celebrando. Si no subes ninguno, solo sale el logo de JudgePro.</p>
+          <div class="logosGrid">
+            <div class="logoSlot">
+              <label>LOGO 1 DEL EVENTO</label>
+              <input type="file" id="logoEvento1" accept="image/*" onchange="subirLogo(event,1)">
+              <img id="preview1" class="preview">
+              <button type="button" class="btnQuitar" id="quitar1" onclick="quitarLogo(1)">✕ Quitar Logo 1</button>
+            </div>
+            <div class="logoSlot">
+              <label>LOGO 2 DEL EVENTO</label>
+              <input type="file" id="logoEvento2" accept="image/*" onchange="subirLogo(event,2)">
+              <img id="preview2" class="preview">
+              <button type="button" class="btnQuitar" id="quitar2" onclick="quitarLogo(2)">✕ Quitar Logo 2</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="full">
+        <div class="reglamentoBox">
+          <h3>📖 REGLAMENTO / MANUAL DEL EVENTO</h3>
+          <p>El pesaje y la auditoría se acomodan solos a este manual. Si lo desactivas, el pesaje no aplica la regla de peso máximo.</p>
+          <div class="reglamentoFila">
+            <div class="manualCargado" id="manualCargadoBox">
+              <b>✅ MANUAL CARGADO: <span id="manualCargadoTexto">IFBB 2026</span></b>
+              <small id="manualCargadoDetalle">IFBB - Classic Physique • 173cm = 81kg</small>
+            </div>
+            <div class="switchMiniWrap">
+              <div class="switchMiniRow">
+                <span class="switchMiniTexto" id="labelReglamentoEstado">Activado</span>
+                <label class="switchIOS">
+                  <input type="checkbox" id="switchReglamento" checked onchange="actualizarReglamentoSwitch()">
+                  <span class="sliderIOS"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btnCargarManual" onclick="abrirModalReglamento()">📖 CARGAR MANUAL</button>
+          <small>💡 Tip: CARGAR MANUAL abre para elegir IFBB, NPC o Personalizado. El switch lo activa o desactiva sin borrarlo.</small>
+        </div>
+      </div>
+      <div class="full">
+        <button onclick="guardar()">GUARDAR Y CONTINUAR ➜</button>
+        <button class="btnVolver" onclick="window.location.href='competencias.html'">← VOLVER A MIS COMPETENCIAS</button>
+        <p id="ok">✅ Competencia guardada</p>
+      </div>
+    </div>
+    <div class="gridBotones">
+      <div>
+        <button class="btnAjustes" onclick="irAAjustes()">⚙️ AJUSTES - BASE DE DATOS</button>
+        <div class="textoBase">Ver, editar, importar y exportar la Base de Datos JudgePro<br><b id="conteoBase">Cargando...</b></div>
+      </div>
+      <div>
+        <button class="btnEncerar" onclick="encerarSistema()">🗑 ENCERAR SISTEMA PARA COMPETENCIA NUEVA</button>
+        <div class="textoBase">Encerra evento, pesaje, tarimas, votos y absolutos.<br><b>NO BORRA LA BASE DE DATOS.</b> Tu historial se queda intacto.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Desarrollado por <b>Fernando A. Arriaga</b> creador y propietario.<br>© 2026 JudgePro - Todos los derechos reservados</div>
+</div>
+<div class="modalFondo" id="modalJuez">
+  <div class="modal">
+    <h3 id="tituloModalJuez">＋ Registrar Juez</h3>
+    <p>Escribe nombres y apellidos. Así va a aparecer en Master.</p>
+    <label>NOMBRES</label>
+    <input id="juezNombres" placeholder="Ej: Juan Carlos">
+    <label>APELLIDOS</label>
+    <input id="juezApellidos" placeholder="Ej: Pérez Torres">
+    <div class="modalFila">
+      <button type="button" class="btnCancelar" onclick="cerrarModalJuez()">Cancelar</button>
+      <button type="button" class="btnGuardarJuez" onclick="guardarJuezModal()">Guardar Juez</button>
+    </div>
+  </div>
+</div>
+<div class="modalFondo" id="modalReglamento">
+  <div class="modal">
+    <h3>📖 Cargar Manual</h3>
+    <p>Elige con qué manual se va a pesar este evento. Arriba te va a aparecer como MANUAL CARGADO.</p>
+    <label>REGLAMENTO</label>
+    <select id="reglamentoTipo" onchange="cambiarReglamentoTipo()">
+      <option value="IFBB_CLASSIC_PHYSIQUE">IFBB 2026 - Classic Physique (173cm = 81kg)</option>
+      <option value="IFBB_CLASSIC_BODYBUILDING">IFBB 2026 - Classic Bodybuilding (173cm = 87kg)</option>
+      <option value="NPC_CLASSIC_PHYSIQUE">NPC 2026 - Classic Physique (173cm = 83kg)</option>
+      <option value="PERSONALIZADO">PERSONALIZADO - Mi tabla / Manual del organizador</option>
+    </select>
+    <div class="reglamentoPersonalizado" id="reglamentoPersonalizado">
+      <label style="margin-top:0">MI TABLA PERSONALIZADA (TALLA : PESO MÁX)</label>
+      <input id="reglamentoTabla" placeholder="Ej: 168:72, 171:77, 175:83, 180:91">
+      <small>Ej: <b>168:72, 171:77, 175:83</b></small>
+    </div>
+    <label>NOMBRE DEL MANUAL</label>
+    <input id="reglamentoNombre" placeholder="Ej: IFBB 2026">
+    <label>LINK O ARCHIVO DEL MANUAL (OPCIONAL)</label>
+    <input id="reglamentoUrl" placeholder="Ej: https://.../manual.pdf o nombre del archivo">
+    <input type="file" id="reglamentoArchivo" accept=".pdf,.doc,.docx" onchange="subirManual(event)" style="margin-top:8px;padding:8px;font-size:13px">
+    <small id="reglamentoArchivoNombre" style="text-align:center"></small>
+    <div class="modalFila">
+      <button type="button" class="btnCancelar" onclick="cerrarModalReglamento()">Cancelar</button>
+      <button type="button" class="btnGuardarJuez" onclick="guardarReglamentoModal()">Cargar Manual</button>
+    </div>
+  </div>
+</div>
+<script>
+// === FLUJO CORRECTO: INDEX -> COMPETENCIAS -> CONFIGURACION -> PESAJE -> ... ===
+// Cada competencia es un mundo. Competencias crea la competencia y te manda aqui.
+// Aqui guardas y te vas a PESAJE de ESA competencia.
+const params = new URLSearchParams(window.location.search);
+const editId = params.get('editar') || '';
+// === CADA COMPETENCIA CON SU PROPIO PESAJE - SOLO ESTE BLOQUE ES NUEVO ===
+// Antes todo se guardaba en 'bw_pesaje' en general. Ahora cada competencia
+// guarda su pesaje aparte: 'bw_pesaje__comp_123'. Asi no se mezclan.
+// La Base de Datos (bw_base_datos) NO se toca, esa es historial.
+const CLAVES_PESAJE_POR_COMPETENCIA = ['bw_pesaje','bw_modalidades_extra','bw_categorias_extra','bw_tarimas','bw_tarima_activa','bw_puntuacion_activa','bw_atletas_competencia','afpp_atl','afpp_vot','bw_absolutos','bw_categorias','bw_competencia','bw_tarima'];
+function archivarPesajeActual(idComp){
+  if(!idComp) return;
+  CLAVES_PESAJE_POR_COMPETENCIA.forEach(function(k){
+    try{
+      var v = localStorage.getItem(k);
+      if(v !== null) localStorage.setItem(k + '__' + idComp, v);
+      else localStorage.removeItem(k + '__' + idComp);
+    }catch(e){}
+  });
+}
+function restaurarPesajeDe(idComp){
+  if(!idComp) return;
+  CLAVES_PESAJE_POR_COMPETENCIA.forEach(function(k){
+    try{
+      var v = localStorage.getItem(k + '__' + idComp);
+      if(v !== null) localStorage.setItem(k, v);
+      else localStorage.removeItem(k);
+    }catch(e){}
+  });
+}
+function limpiarPesajeGlobal(){
+  CLAVES_PESAJE_POR_COMPETENCIA.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+}
+// === PARCHE: Detecta si esta competencia es NUEVA y no tiene nada guardado ===
+// Nueva = sin nada guardado con su ID y sin nombre en la lista.
+// Vieja = ya tiene algo guardado con su ID o ya tiene nombre. Esa NO se toca.
+function tieneAlgoGuardado(idComp){
+  if(!idComp) return false;
+  return CLAVES_PESAJE_POR_COMPETENCIA.some(function(k){ return localStorage.getItem(k + '__' + idComp) !== null; });
+}
+function esCompetenciaNueva(idComp){
+  if(!idComp) return false;
+  if(tieneAlgoGuardado(idComp)) return false;
+  try{
+    var todas = JSON.parse(localStorage.getItem('judgepro_competencias') || '[]');
+    var encontrada = todas.find(function(x){ return x.id === idComp; });
+    if(encontrada && encontrada.nombre && String(encontrada.nombre).trim() !== '') return false;
+  }catch(e){}
+  return true;
+}
+// Si vienes a EDITAR una competencia vieja, primero guarda el pesaje de la
+// competencia que estaba activa, y luego carga el pesaje de esta competencia.
+if(editId){
+  try{
+    var activaAntes = localStorage.getItem('judgepro_competencia_activa_id') || '';
+    if(activaAntes && activaAntes !== editId) archivarPesajeActual(activaAntes);
+    // Solo restaura si ya existe algo guardado para esa competencia.
+    // Si es la primera vez que la abres, no borra lo que haya en pantalla.
+    var hayAlgo = tieneAlgoGuardado(editId);
+    if(hayAlgo) restaurarPesajeDe(editId);
+    // PARCHE: Si es NUEVA (MR PRUEBA 3), limpia lo general. Asi no queda lo viejo de MR PRUEBA 2.
+    else if(esCompetenciaNueva(editId)) limpiarPesajeGlobal();
+  }catch(e){}
+}
+// Cargar la competencia correcta por su ID desde la lista
+let guardado = {};
+if(editId){
+  const todas = JSON.parse(localStorage.getItem('judgepro_competencias') || '[]');
+  const encontrada = todas.find(x => x.id === editId);
+  if(encontrada) guardado = encontrada;
+  else guardado = JSON.parse(localStorage.getItem('easy_competencia') || '{}');
+} else {
+  guardado = JSON.parse(localStorage.getItem('easy_competencia') || '{}');
+}
+if(guardado.nombre) document.getElementById('nombre').value = guardado.nombre;
+if(guardado.lugar) document.getElementById('lugar').value = guardado.lugar;
+if(guardado.tipo) document.getElementById('tipo').value = guardado.tipo;
+if(guardado.fecha) document.getElementById('fecha').value = guardado.fecha;
+if(guardado.ciudad) document.getElementById('ciudad').value = guardado.ciudad;
+if(guardado.modo === 'AUTOMATICO') document.getElementById('switchModo').checked = true;
+let jueces = guardado.jueces ? guardado.jueces : JSON.parse(localStorage.getItem('judgepro_jueces') || '[]');
+let editandoJuezIndex = -1;
+if(guardado.numJueces) document.getElementById('numJueces').value = guardado.numJueces;
+// === REGLAMENTO / MANUAL - DOS COLUMNAS + SWITCH ESTILO EJEMPLO - LO LEE PESAJE ===
+let reglamentoActual = null;
+function etiquetaReglamento(tipo, nombreManual){
+  if(nombreManual && nombreManual.trim()) return nombreManual.trim().toUpperCase();
+  if(tipo==='IFBB_CLASSIC_PHYSIQUE') return 'IFBB 2026';
+  if(tipo==='IFBB_CLASSIC_BODYBUILDING') return 'IFBB 2026 - CLASSIC BODYBUILDING';
+  if(tipo==='NPC_CLASSIC_PHYSIQUE') return 'NPC 2026';
+  if(tipo==='PERSONALIZADO') return 'MANUAL PERSONALIZADO';
+  return 'IFBB 2026';
+}
+function detalleReglamento(tipo){
+  if(tipo==='IFBB_CLASSIC_PHYSIQUE') return 'IFBB - Classic Physique • 173cm = 81kg';
+  if(tipo==='IFBB_CLASSIC_BODYBUILDING') return 'IFBB - Classic Bodybuilding • 173cm = 87kg';
+  if(tipo==='NPC_CLASSIC_PHYSIQUE') return 'NPC - Classic Physique • 173cm = 83kg';
+  if(tipo==='PERSONALIZADO') return 'Tabla personalizada del organizador';
+  return 'IFBB - Classic Physique • 173cm = 81kg';
+}
+function parseTablaPersonalizada(texto){
+  let tabla = [];
+  String(texto||'').split(',').forEach(function(par){
+    let partes = String(par||'').split(':');
+    if(partes.length<2) return;
+    let t = parseFloat(String(partes[0]||'').replace(',','.'));
+    let p = parseFloat(String(partes[1]||'').replace(',','.'));
+    if(t>0 && p>0) tabla.push({tallaMax: Math.round(t), pesoMax: p});
+  });
+  tabla.sort(function(a,b){ return a.tallaMax - b.tallaMax; });
+  return tabla;
+}
+function actualizarReglamentoUI(){
+  let tipo = (reglamentoActual && reglamentoActual.tipo) || 'IFBB_CLASSIC_PHYSIQUE';
+  let nombre = (reglamentoActual && reglamentoActual.nombreManual) || '';
+  let activo = reglamentoActual ? (reglamentoActual.activo !== false) : true;
+  document.getElementById('manualCargadoTexto').innerText = etiquetaReglamento(tipo, nombre);
+  document.getElementById('manualCargadoDetalle').innerText = detalleReglamento(tipo) + (activo ? '' : ' • DESACTIVADO - No aplica regla');
+  document.getElementById('manualCargadoBox').classList.toggle('desactivado', !activo);
+  document.getElementById('switchReglamento').checked = activo;
+  document.getElementById('labelReglamentoEstado').innerText = activo ? 'Activado' : 'Desactivado';
+}
+function actualizarReglamentoSwitch(){
+  if(!reglamentoActual) reglamentoActual = {tipo:'IFBB_CLASSIC_PHYSIQUE', nombreManual:'IFBB 2026', urlManual:'', activo:true};
+  reglamentoActual.activo = document.getElementById('switchReglamento').checked;
+  guardarReglamentoStorage(reglamentoActual);
+  actualizarReglamentoUI();
+}
+function getReglamentoFromForm(){
+  if(!reglamentoActual) reglamentoActual = {tipo:'IFBB_CLASSIC_PHYSIQUE', nombreManual:'IFBB 2026', urlManual:'', activo:true};
+  reglamentoActual.activo = document.getElementById('switchReglamento').checked;
+  return reglamentoActual;
+}
+function guardarReglamentoStorage(reg){
+  try{ localStorage.setItem('judgepro_reglamento', JSON.stringify(reg)); }catch(e){}
+}
+function cambiarReglamentoTipo(){
+  let tipo = document.getElementById('reglamentoTipo').value;
+  document.getElementById('reglamentoPersonalizado').classList.toggle('show', tipo==='PERSONALIZADO');
+}
+function subirManual(e){
+  let f = e.target.files && e.target.files[0];
+  if(!f) return;
+  document.getElementById('reglamentoArchivoNombre').innerText = '📄 Archivo elegido: ' + f.name;
+  if(!document.getElementById('reglamentoNombre').value) document.getElementById('reglamentoNombre').value = f.name.replace(/\.(pdf|doc|docx)$/i,'');
+  if(!document.getElementById('reglamentoUrl').value) document.getElementById('reglamentoUrl').value = f.name;
+}
+function abrirModalReglamento(){
+  let tipo = (reglamentoActual && reglamentoActual.tipo) || 'IFBB_CLASSIC_PHYSIQUE';
+  document.getElementById('reglamentoTipo').value = tipo;
+  document.getElementById('reglamentoNombre').value = (reglamentoActual && reglamentoActual.nombreManual) || etiquetaReglamento(tipo,'');
+  document.getElementById('reglamentoUrl').value = (reglamentoActual && reglamentoActual.urlManual) || '';
+  if(reglamentoActual && reglamentoActual.tablaTexto) document.getElementById('reglamentoTabla').value = reglamentoActual.tablaTexto;
+  else if(reglamentoActual && Array.isArray(reglamentoActual.tablaPersonalizada)) document.getElementById('reglamentoTabla').value = reglamentoActual.tablaPersonalizada.map(function(x){ return x.tallaMax + ':' + x.pesoMax; }).join(', ');
+  else document.getElementById('reglamentoTabla').value = '';
+  document.getElementById('reglamentoArchivoNombre').innerText = '';
+  cambiarReglamentoTipo();
+  document.getElementById('modalReglamento').classList.add('show');
+}
+function cerrarModalReglamento(){ document.getElementById('modalReglamento').classList.remove('show'); }
+function guardarReglamentoModal(){
+  let tipo = document.getElementById('reglamentoTipo').value || 'IFBB_CLASSIC_PHYSIQUE';
+  let nombre = document.getElementById('reglamentoNombre').value.trim() || etiquetaReglamento(tipo,'');
+  let reg = {tipo: tipo, nombreManual: nombre, urlManual: document.getElementById('reglamentoUrl').value.trim(), activo: document.getElementById('switchReglamento').checked};
+  if(tipo==='PERSONALIZADO'){
+    let tabla = parseTablaPersonalizada(document.getElementById('reglamentoTabla').value);
+    if(tabla.length) reg.tablaPersonalizada = tabla;
+    reg.tablaTexto = document.getElementById('reglamentoTabla').value.trim();
+  }
+  reglamentoActual = reg;
+  guardarReglamentoStorage(reg);
+  actualizarReglamentoUI();
+  cerrarModalReglamento();
+}
+document.getElementById('modalReglamento').addEventListener('click', function(e){ if(e.target===this) cerrarModalReglamento(); });
+function cargarReglamentoGuardado(){
+  let reg = guardado.reglamento || null;
+  if(!reg){
+    try{ reg = JSON.parse(localStorage.getItem('judgepro_reglamento')||'null'); }catch(e){ reg = null; }
+  }
+  if(!reg && guardado.reglamentoTipo) reg = {tipo: guardado.reglamentoTipo, nombreManual: guardado.reglamentoManual || '', urlManual: guardado.reglamentoUrl || '', activo:true};
+  if(!reg) reg = {tipo:'IFBB_CLASSIC_PHYSIQUE', nombreManual:'IFBB 2026', urlManual:'', activo:true};
+  if(reg.activo===undefined) reg.activo = true;
+  reglamentoActual = reg;
+  actualizarReglamentoUI();
+}
+cargarReglamentoGuardado();
+function guardarJuecesStorage(){
+  localStorage.setItem('judgepro_jueces', JSON.stringify(jueces));
+  try{
+    const actual = JSON.parse(localStorage.getItem('easy_competencia') || '{}');
+    actual.jueces = jueces;
+    actual.numJueces = document.getElementById('numJueces').value;
+    localStorage.setItem('easy_competencia', JSON.stringify(actual));
+  }catch(e){}
+}
+function renderJueces(){
+  const lista = document.getElementById('listaJueces');
+  const numEsperado = parseInt(document.getElementById('numJueces').value || '5');
+  if(jueces.length === 0){
+    lista.innerHTML = '<div class="vacioJueces">Aún no hay jueces registrados. Pulsa “＋ REGISTRAR JUEZ” para agregar el J1.</div>';
+    return;
+  }
+  lista.innerHTML = jueces.map((j,i)=>{
+    const nombreCompleto = (j.nombres + ' ' + j.apellidos).trim() || ('Juez ' + (i+1));
+    return `<div class="filaJuez"><div><b>J${i+1} - ${nombreCompleto}</b><small>${j.nombres} ${j.apellidos}</small></div><div class="acciones"><button type="button" class="btnMini btnEditar" onclick="editarJuez(${i})">✏️ Editar</button><button type="button" class="btnMini btnBorrar" onclick="eliminarJuez(${i})">🗑 Eliminar</button></div></div>`;
+  }).join('') + (jueces.length < numEsperado ? `<div class="vacioJueces">Faltan ${numEsperado - jueces.length} juez(es) por registrar para completar ${numEsperado}.</div>` : `<div class="vacioJueces" style="color:#22C55E;font-weight:700">✅ Listo - ${jueces.length} jueces registrados.</div>`);
+}
+function cambiarNumJueces(){ renderJueces(); guardarJuecesStorage(); }
+function abrirModalJuez(){
+  const numEsperado = parseInt(document.getElementById('numJueces').value || '5');
+  if(editandoJuezIndex === -1 && jueces.length >= numEsperado){
+    alert('Ya tienes ' + numEsperado + ' jueces. Si quieres agregar otro, sube el número de jueces a ' + (numEsperado+1) + ' primero.');
+    return;
+  }
+  document.getElementById('tituloModalJuez').innerText = editandoJuezIndex >= 0 ? '✏️ Editar Juez' : '＋ Registrar Juez';
+  document.getElementById('juezNombres').value = editandoJuezIndex >= 0 ? jueces[editandoJuezIndex].nombres : '';
+  document.getElementById('juezApellidos').value = editandoJuezIndex >= 0 ? jueces[editandoJuezIndex].apellidos : '';
+  document.getElementById('modalJuez').classList.add('show');
+  setTimeout(()=>document.getElementById('juezNombres').focus(), 100);
+}
+function cerrarModalJuez(){ document.getElementById('modalJuez').classList.remove('show'); editandoJuezIndex = -1; }
+function guardarJuezModal(){
+  const nombres = document.getElementById('juezNombres').value.trim();
+  const apellidos = document.getElementById('juezApellidos').value.trim();
+  if(!nombres || !apellidos){ alert('Por favor escribe Nombres y Apellidos'); return; }
+  if(editandoJuezIndex >= 0){ jueces[editandoJuezIndex] = { nombres, apellidos }; }
+  else { jueces.push({ nombres, apellidos }); }
+  guardarJuecesStorage(); renderJueces(); cerrarModalJuez();
+}
+function editarJuez(i){ editandoJuezIndex = i; abrirModalJuez(); }
+function eliminarJuez(i){
+  const nombre = (jueces[i].nombres + ' ' + jueces[i].apellidos).trim();
+  if(!confirm('¿Eliminar a ' + nombre + '?\n\nSe borrará de la lista y en Master volverá a aparecer como J' + (i+1) + '.')) return;
+  jueces.splice(i,1); guardarJuecesStorage(); renderJueces();
+}
+document.getElementById('modalJuez').addEventListener('click', function(e){ if(e.target === this) cerrarModalJuez(); });
+function actualizarModo(){
+  const esAuto = document.getElementById('switchModo').checked;
+  const labM = document.getElementById('labelManual');
+  const labA = document.getElementById('labelAuto');
+  const boxJueces = document.getElementById('juecesBox');
+  if(esAuto){
+    labM.style.color = '#9CA3AF'; labA.style.color = '#00ABE8';
+    boxJueces.classList.remove('show');
+  } else {
+    labM.style.color = '#0B1A2E'; labA.style.color = '#9CA3AF';
+    boxJueces.classList.add('show');
+  }
+  try{
+    const actual = JSON.parse(localStorage.getItem('easy_competencia') || '{}');
+    actual.modo = esAuto ? 'AUTOMATICO' : 'MANUAL';
+    actual.jueces = jueces;
+    actual.numJueces = document.getElementById('numJueces').value;
+    localStorage.setItem('easy_competencia', JSON.stringify(actual));
+    localStorage.setItem('judgepro_modo_competencia', actual.modo);
+    localStorage.setItem('judgepro_modo_master', actual.modo);
+  }catch(e){}
+}
+actualizarModo();
+renderJueces();
+function mostrarLogosGuardados(){
+  const l1 = localStorage.getItem('judgepro_logo_evento1');
+  const l2 = localStorage.getItem('judgepro_logo_evento2');
+  if(l1){ document.getElementById('preview1').src=l1; document.getElementById('preview1').classList.add('show'); document.getElementById('quitar1').classList.add('show'); }
+  if(l2){ document.getElementById('preview2').src=l2; document.getElementById('preview2').classList.add('show'); document.getElementById('quitar2').classList.add('show'); }
+}
+function subirLogo(e, num){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    localStorage.setItem('judgepro_logo_evento'+num, reader.result);
+    document.getElementById('preview'+num).src = reader.result;
+    document.getElementById('preview'+num).classList.add('show');
+    document.getElementById('quitar'+num).classList.add('show');
+  };
+  reader.readAsDataURL(file);
+}
+function quitarLogo(num){
+  localStorage.removeItem('judgepro_logo_evento'+num);
+  document.getElementById('preview'+num).src=''; document.getElementById('preview'+num).classList.remove('show');
+  document.getElementById('quitar'+num).classList.remove('show');
+  document.getElementById('logoEvento'+num).value='';
+}
+mostrarLogosGuardados();
+function guardar(){
+  const modo = document.getElementById('switchModo').checked ? 'AUTOMATICO' : 'MANUAL';
+  const reglamento = getReglamentoFromForm();
+  const datos = { nombre: document.getElementById('nombre').value, lugar: document.getElementById('lugar').value, tipo: document.getElementById('tipo').value, fecha: document.getElementById('fecha').value, ciudad: document.getElementById('ciudad').value, modo: modo, numJueces: document.getElementById('numJueces').value, jueces: jueces, reglamento: reglamento };
+  if(!datos.nombre || !datos.tipo || !datos.fecha){ alert('Por favor llena Nombre, Tipo y Fecha'); return; }
+  if(modo === 'MANUAL' && jueces.length === 0){ if(!confirm('No has registrado jueces todavía. ¿Quieres guardar así y registrarlos después?')) return; }
+  // === GUARDAR EN LA LISTA DE COMPETENCIAS - ACTUALIZA ESA COMPETENCIA ===
+  const todas = JSON.parse(localStorage.getItem('judgepro_competencias') || '[]');
+  if(editId){
+    const idx = todas.findIndex(x => x.id === editId);
+    if(idx >= 0){ datos.id = editId; datos.estado = todas[idx].estado || 'ACTIVA'; datos.creada = todas[idx].creada; todas[idx] = datos; }
+    else { datos.id = editId; datos.estado = 'ACTIVA'; todas.unshift(datos); }
+    // PARCHE: Al editar, si es NUEVA, NO archives lo general. Lo general es lo viejo. Limpia y empieza en 0.
+    // Si es VIEJA, si archiva, porque lo general es suyo.
+    if(esCompetenciaNueva(datos.id)){
+      limpiarPesajeGlobal();
+      CLAVES_PESAJE_POR_COMPETENCIA.forEach(function(k){ try{ localStorage.removeItem(k + '__' + datos.id); }catch(e){} });
+    } else {
+      archivarPesajeActual(datos.id);
+    }
+  } else {
+    // === COMPETENCIA NUEVA: guarda el pesaje de la anterior y empieza limpio ===
+    // Esto es lo que faltaba, Fer. Antes no se limpiaba y se arrastraba todo.
+    var activaAnterior = localStorage.getItem('judgepro_competencia_activa_id') || '';
+    if(activaAnterior) archivarPesajeActual(activaAnterior);
+    limpiarPesajeGlobal();
+    todas.forEach(x => x.estado = 'FINALIZADA');
+    datos.id = 'comp_' + Date.now();
+    datos.estado = 'ACTIVA';
+    todas.unshift(datos);
+    // La nueva competencia empieza sin pesaje guardado.
+    CLAVES_PESAJE_POR_COMPETENCIA.forEach(function(k){ try{ localStorage.removeItem(k + '__' + datos.id); }catch(e){} });
+  }
+  localStorage.setItem('judgepro_competencias', JSON.stringify(todas));
+  localStorage.setItem('judgepro_competencia_activa_id', datos.id);
+  localStorage.setItem('easy_competencia', JSON.stringify(datos));
+  localStorage.setItem('judgepro_modo_competencia', modo);
+  localStorage.setItem('judgepro_modo_master', modo);
+  localStorage.setItem('judgepro_jueces', JSON.stringify(jueces));
+  guardarReglamentoStorage(reglamento);
+  document.getElementById('ok').style.display = 'block';
+  // FLUJO CORRECTO: Configuracion -> Pesaje de ESA competencia. No regresa a Competencias.
+  setTimeout(()=>{ window.location.href = "pesaje.html"; }, 1000);
+}
+function irAAjustes(){ window.location.href = "base_datos.html"; }
+function encerarSistema(){
+  if(!confirm('¿ENCERAR EL SISTEMA PARA COMPETENCIA NUEVA?\n\nBorra:\n- Evento anterior\n- Pesaje\n- Tarimas armadas\n- Tarima activa\n- Atletas y votos de Master\n- Absolutos\n- Jueces registrados\n\nNO BORRA LA BASE DE DATOS.\nTu historial queda intacto.')) return;
+  var activaId = localStorage.getItem('judgepro_competencia_activa_id') || '';
+  const clavesEncerar = ['easy_competencia','bw_pesaje','bw_tarimas','bw_tarima_activa','bw_puntuacion_activa','bw_atletas_competencia','afpp_atl','afpp_vot','bw_absolutos','bw_categorias','bw_competencia','bw_tarima','judgepro_logo_evento1','judgepro_logo_evento2','judgepro_modo_competencia','judgepro_modo_master','judgepro_jueces','judgepro_reglamento'];
+  clavesEncerar.forEach(k=>localStorage.removeItem(k));
+  // Tambien borra el pesaje archivado de la competencia activa.
+  if(activaId) CLAVES_PESAJE_POR_COMPETENCIA.forEach(function(k){ try{ localStorage.removeItem(k + '__' + activaId); }catch(e){} });
+  // Tambien limpia las claves extra de categorias / modalidades de esta competencia.
+  try{ localStorage.removeItem('bw_modalidades_extra'); localStorage.removeItem('bw_categorias_extra'); if(activaId){ localStorage.removeItem('bw_modalidades_extra__' + activaId); localStorage.removeItem('bw_categorias_extra__' + activaId); } }catch(e){}
+  fetch('/api/atletas',{method:'DELETE'}).catch(()=>{});
+  fetch('/api/reset_votos',{method:'POST'}).catch(()=>{});
+  document.getElementById('nombre').value='';
+  document.getElementById('lugar').value='';
+  document.getElementById('tipo').value='';
+  document.getElementById('fecha').value='';
+  document.getElementById('ciudad').value='';
+  document.getElementById('switchModo').checked = false;
+  jueces = []; guardarJuecesStorage(); renderJueces();
+  actualizarModo();
+  reglamentoActual = {tipo:'IFBB_CLASSIC_PHYSIQUE', nombreManual:'IFBB 2026', urlManual:'', activo:true};
+  actualizarReglamentoUI();
+  document.getElementById('preview1').src=''; document.getElementById('preview1').classList.remove('show'); document.getElementById('quitar1').classList.remove('show');
+  document.getElementById('preview2').src=''; document.getElementById('preview2').classList.remove('show'); document.getElementById('quitar2').classList.remove('show');
+  alert('✅ SISTEMA ENCERADO. Base de Datos intacta. Ya puedes crear tu competencia nueva.');
+}
+try{
+  let base = JSON.parse(localStorage.getItem('bw_base_datos')||'[]');
+  document.getElementById('conteoBase').innerText = 'Atletas en base: ' + base.length;
+}catch(e){
+  document.getElementById('conteoBase').innerText = 'Atletas en base: 0';
+}
+</script>
+</body>
+</html>

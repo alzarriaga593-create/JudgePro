@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JudgePro - Acceso</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', Arial, sans-serif; }
+  body { background:#F6F7F9; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .container { text-align:center; max-width:460px; width:100%; }
+  .logo-img { width:100%; max-width:340px; height:auto; display:block; margin:0 auto 28px; }
+  .logo-text-fallback { display:none; font-family:'Manrope',sans-serif; font-weight:800; font-size:62px; margin-bottom:28px; }
+  .logo-text-fallback .judge { color:#0B1A2E; }
+  .logo-text-fallback .pro { color:#00ABE8; }
+  .card { background:#fff; border-radius:20px; padding:28px; box-shadow:0 10px 30px rgba(11,26,46,.08); text-align:left; }
+  .card label { display:block; font-weight:700; font-size:13px; color:#0B1A2E; margin-bottom:12px; text-align:center; }
+  input { width:100%; padding:15px; font-size:15px; background:#F6F7F9; color:#0B1A2E; border:1px solid #E5E7EB; border-radius:12px; outline:none; margin-bottom:14px; text-align:center; }
+  input:focus { border-color:#00ABE8; background:#fff; }
+  .btn-crear { width:100%; padding:15px; font-size:16px; font-weight:800; background:#00ABE8; color:#fff; border:none; border-radius:999px; cursor:pointer; margin-bottom:10px; }
+  .btn-sec { width:100%; padding:13px; font-size:13px; font-weight:700; background:#fff; color:#0B1A2E; border:1px solid #E5E7EB; border-radius:999px; cursor:pointer; }
+  #error { color:#E53E3E; font-weight:700; font-size:13px; margin-top:10px; display:none; text-align:center; background:#FEE2E2; padding:10px; border-radius:10px; }
+  .footer { margin-top:22px; font-size:12px; line-height:1.6; color:#6B7280; }
+  .footer b { color:#0B1A2E; }
+  .modal { display:none; position:fixed; inset:0; background:rgba(11,26,46,.5); align-items:center; justify-content:center; padding:20px; z-index:10; }
+  .modal.open { display:flex; }
+  .modal-box { background:#fff; width:100%; max-width:400px; border-radius:20px; padding:26px; text-align:center; }
+  .modal-box h3 { margin-bottom:18px; color:#0B1A2E; font-family:'Manrope',sans-serif; }
+  .modal-box input { text-align:left; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- LOGO OFICIAL JudgePro - Si no encuentra logo.png muestra texto JudgePro, NUNCA el perrito -->
+  <img src="logo.png?v=judgepro2" alt="JudgePro" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallback').style.display='block';">
+  <div id="fallback" class="logo-text-fallback"><span class="judge">Judge</span><span class="pro">Pro</span></div>
+
+  <div class="card">
+    <label>INGRESA LA CONTRASEÑA PARA ENTRAR</label>
+    <input type="password" id="pass" placeholder="••••" onkeydown="if(event.key==='Enter') entrar()">
+    <button class="btn-crear" onclick="entrar()">Entrar</button>
+    <button class="btn-sec" onclick="abrirCambio()">Cambiar contraseña</button>
+    <p id="error">❌ CONTRASEÑA INCORRECTA</p>
+  </div>
+
+  <p class="footer">Desarrollado por <b>Fernando A. Arriaga</b> creador y propietario.<br>© 2026 JudgePro - Todos los derechos reservados</p>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3>CAMBIAR CONTRASEÑA</h3>
+    <input type="password" id="actual" placeholder="Contraseña actual">
+    <input type="password" id="nueva" placeholder="Nueva contraseña">
+    <input type="password" id="confirmar" placeholder="Repetir nueva contraseña">
+    <button class="btn-crear" onclick="cambiarPass()">Guardar nueva contraseña</button>
+    <button class="btn-sec" onclick="cerrarCambio()">Cancelar</button>
+    <p id="msgCambio" style="font-size:13px;margin-top:10px;"></p>
+  </div>
+</div>
+
+<script>
+function getPass(){ return localStorage.getItem('easy_referee_pass') || "NOANOA2023"; }
+function entrar(){
+  const pass = document.getElementById('pass').value;
+  const error = document.getElementById('error');
+  if(pass === getPass()){ window.location.href = "competencias.html"; }
+  else { error.style.display = "block"; document.getElementById('pass').value = ""; }
+}
+function abrirCambio(){ document.getElementById('modal').classList.add('open'); }
+function cerrarCambio(){ document.getElementById('modal').classList.remove('open'); document.getElementById('msgCambio').textContent=""; }
+function cambiarPass(){
+  const actual = document.getElementById('actual').value;
+  const nueva = document.getElementById('nueva').value;
+  const confirmar = document.getElementById('confirmar').value;
+  const msg = document.getElementById('msgCambio');
+  if(actual !== getPass()){ msg.style.color="red"; msg.textContent="❌ La contraseña actual no es correcta"; return; }
+  if(!nueva || nueva.length < 4){ msg.style.color="red"; msg.textContent="❌ La nueva contraseña debe tener mínimo 4 caracteres"; return; }
+  if(nueva !== confirmar){ msg.style.color="red"; msg.textContent="❌ Las nuevas contraseñas no coinciden"; return; }
+  localStorage.setItem('easy_referee_pass', nueva);
+  msg.style.color="green"; msg.textContent="✅ Contraseña cambiada con éxito";
+  setTimeout(cerrarCambio, 1200);
+}
+</script>
+</body>
+</html>

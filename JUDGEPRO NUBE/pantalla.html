@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>JUDGEPRO - PANTALLA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0B1A2E;color:#fff;font-family:Arial,sans-serif;text-align:center}
+.header{padding:20px 10px 10px}
+.header h1{font-size:42px;margin:0;letter-spacing:1px}
+.header p{font-size:20px;color:#00ABE8;margin:6px 0;font-weight:800}
+.badge{display:inline-block;background:#E53E3E;padding:8px 18px;border-radius:999px;font-weight:800;margin:10px 0}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:10px 20px 30px}
+.card{background:#fff;color:#0B1A2E;border-radius:16px;padding:18px 10px;width:200px}
+.card .num{font-size:48px;font-weight:900;color:#00ABE8}
+.card .nom{font-size:18px;font-weight:800;line-height:1.2}
+.card .gym{font-size:13px;color:#6B7280;margin-top:6px}
+#estado{color:#9CA3AF;padding:20px}
+</style>
+</head>
+<body>
+<div class="header">
+<h1 id="titulo">ESPERANDO TARIMA...</h1>
+<p id="sub">CARGANDO EVENTO...</p>
+<div class="badge">● EN VIVO</div>
+</div>
+<div id="estado">Conectando...</div>
+<div class="grid" id="lista"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient("https://nllhbcgwfzizouccnsvt.supabase.co","sb_publishable_C2TnH48h6VxphrgH6S-b8Q_XesvbebE");
+
+function leerConfig(){
+  try{
+    const cfg = JSON.parse(localStorage.getItem('easy_competencia')||'{}');
+    const nombre = (cfg.nombre||'').toUpperCase();
+    const lugar = (cfg.lugar||cfg.ciudad||'').toUpperCase();
+    const fecha = cfg.fecha||'';
+    if(nombre) document.getElementById('sub').innerText = nombre + (lugar ? ' - '+lugar : '') + (fecha ? ' - '+fecha : '');
+  }catch(e){}
+}
+
+async function cargar(){
+  leerConfig();
+  // SIN FILTRO por competencia - agarra la última tarima publicada, venga de la competencia que venga
+  const { data } = await sb.from('tarima_activa').select('*').order('updated_at',{ascending:false}).limit(1);
+  if(!data || !data.length){ document.getElementById('estado').innerText='Sin tarima publicada. Abre una tarima en Categorias.'; return; }
+  const t = data[0];
+  // Esto viene de Categorias / Master, se actualiza solo cuando cambias de tarima
+  document.getElementById('titulo').innerText = ((t.modalidad||'')+' - '+(t.categoria||'')+' '+(t.division||'')+' '+(t.nivel||'')).trim();
+  document.getElementById('estado').innerText = (t.atletas||[]).length+' ATLETAS EN TARIMA';
+  document.getElementById('lista').innerHTML = (t.atletas||[]).map(a=>`<div class="card"><div class="num">${a.num||''}</div><div class="nom">${a.nombre||''}</div><div class="gym">${a.gym||''}</div></div>`).join('');
+}
+cargar();
+setInterval(cargar,2000);
+sb.channel('pantalla').on('postgres_changes',{event:'*',schema:'public',table:'tarima_activa'},()=>cargar()).subscribe();
+</script>
+</body>
+</html>

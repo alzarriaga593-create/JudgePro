@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JUDGEPRO - PÁGINA PRINCIPAL</title>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F6F7F9;color:#0B1A2E;font-family:'Inter',Arial,sans-serif;padding-bottom:30px}
+.header{background:#fff;border-bottom:1px solid #E5E7EB;padding:10px 16px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}
+.logoTopLeft img{height:54px;width:auto;display:block}
+.headerCentro{flex:1;text-align:center}.headerCentro .eventoTitulo{font-family:'Manrope',sans-serif;font-weight:800;font-size:19px;text-transform:uppercase}.headerCentro .subTitulo{font-size:11px;color:#6B7280;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.stats{display:flex;gap:10px;margin:14px}.statBox{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:14px;flex:1;text-align:center;box-shadow:0 4px 14px rgba(11,26,46,.06)}.statBox b{font-size:22px;display:block}.statBox span{font-size:11px;font-weight:700;color:#6B7280}
+.bar{background:#fff;border:1px solid #E5E7EB;border-radius:14px;margin:0 14px;padding:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;box-shadow:0 4px 14px rgba(11,26,46,.06)}
+.btnTop{padding:10px 14px;border:none;border-radius:999px;font-weight:800;cursor:pointer;font-size:11px}
+.tabs{display:flex;gap:10px;margin:14px 14px 0}.tab{flex:1;padding:18px 14px;min-height:64px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;font-weight:800;font-size:15px;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px}.tab.active{background:#0B1A2E;color:#fff;border-color:#0B1A2E}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;margin:10px 14px;padding:14px;box-shadow:0 4px 14px rgba(11,26,46,.06)}
+.card h3{margin:5px 0;font-size:14px;font-weight:800}.card.novato{border-left:8px solid #00C853}.card.clasificado{border-left:8px solid #F59E0B}.card.open{border-left:8px solid #00ABE8}
+.card.competida{background:#F0FDF4 !important;border-color:#00C853 !important;border-left:8px solid #00C853 !important}
+.bannerCompetida{background:#D1FAE5;border:1px solid #00C853;color:#065F46;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;text-align:center;margin:8px 0}
+.atletasMini{background:#F6F7F9;border-radius:10px;padding:10px;margin:8px 0;max-height:220px;overflow:auto;font-size:12px;line-height:1.8}
+.atletaRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #E5E7EB;background:#fff;border-radius:8px;margin-bottom:4px}
+.btnComp{background:#00ABE8;color:#fff;width:100%;padding:13px;border:none;border-radius:999px;font-weight:800;margin-top:8px;cursor:pointer}
+.btnVer{background:#0B1A2E;color:#fff;width:100%;padding:13px;border:none;border-radius:999px;font-weight:800;margin-top:6px;cursor:pointer}
+.btnDel{background:#E53E3E;color:#fff;padding:6px 10px;border:none;border-radius:8px;font-size:10px;font-weight:800;cursor:pointer}
+.btnAdd{background:#00C853;color:#fff;padding:8px 12px;border:none;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer}
+.btnMini{background:#fff;border:1px solid #0B1A2E;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer}
+.ordenNum{background:#0B1A2E;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:12px}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800}.badge-pend{background:#FEF3C7;color:#92400E}.badge-vivo{background:#FEE2E2;color:#991B1B}.badge-listo{background:#D1FAE5;color:#065F46}
+.modGrupo{border:1px solid #E5E7EB;border-radius:16px;margin:10px 14px;overflow:hidden;background:#fff;box-shadow:0 4px 14px rgba(11,26,46,.06)}
+.modHead{background:#0B1A2E;color:#fff;padding:12px 14px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;align-items:center;cursor:grab}
+.tree{padding:10px 14px}.treeRow{padding:10px 12px;border-left:3px solid #00ABE8;margin:6px 0;background:#F6F7F9;border-radius:0 10px 10px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}.treeRow b{font-size:13px}.treeRow span{font-size:11px;color:#6B7280}
+.treeRow.competida{background:#F0FDF4 !important;border-left:3px solid #00C853 !important}
+.dragHandle{cursor:grab;color:#9CA3AF;font-weight:800;padding:4px 6px;font-size:16px;flex-shrink:0}
+.sortable-ghost{opacity:.3}.sortable-chosen{outline:2px solid #00ABE8}
+.footerPesaje{text-align:center;padding:20px;color:#6B7280;font-size:12px;line-height:1.6}
+.printHead{display:none}
+@media print{
+  @page{margin:10mm}
+  body{background:#fff!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .header,.stats,.bar,.tabs,.btnComp,.btnVer,.btnDel,.btnAdd,.btnMini,.footerPesaje,#hintVista,.noPrint,.dragHandle{display:none!important}
+  .printHead{display:flex!important;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #000!important;padding-bottom:8px;margin-bottom:10px;background:#fff!important}
+  .printHead .printLogoLeft{flex:0 0 160px;text-align:left}
+  .printHead .printLogoLeft img{height:68px!important;width:auto;max-width:160px;object-fit:contain;display:block}
+  .printHead .printLogoTexto{font-family:'Manrope',Arial,sans-serif;font-weight:800;font-size:22px;color:#0B1A2E;letter-spacing:1px;display:none}
+  .printHead .printCentro{flex:1;text-align:center}
+  .printHead .printCentro h1{font-family:'Manrope',Arial,sans-serif;font-weight:800;font-size:28px!important;line-height:1;margin:0;color:#0B1A2E!important;text-transform:uppercase}
+  .printHead .printCentro p{font-size:13px!important;margin:4px 0 0;letter-spacing:2px;font-weight:700;color:#0B1A2E!important}
+  .printHead .printLogosRight{flex:0 0 170px;display:flex!important;justify-content:flex-end;align-items:center;gap:8px}
+  .printHead .printLogosRight img{height:52px!important;width:auto;max-width:80px;object-fit:contain;display:block}
+  .printSub{text-align:center!important;font-size:20px!important;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0B1A2E!important;margin:12px 0 10px;display:block!important}
+  .card,.modGrupo,.card.novato,.card.clasificado,.card.open,.card.competida{border:none!important;box-shadow:none!important;break-inside:avoid;margin:0 0 18px!important;padding:0!important;border-radius:0!important;background:#fff!important}
+  .card h3{font-size:15px!important;font-weight:800;color:#000!important;text-align:left;margin:0 0 6px!important;background:#fff!important}
+  .card h3 .ordenNum{display:inline-block!important;background:#fff!important;color:#000!important;font-weight:800!important;font-size:15px!important;padding:0 6px 0 0!important;border-radius:0!important}
+  .card h3 .badge{display:none!important}
+  .bannerCompetida{display:none!important}
+  .card .infoLinea{display:none!important}
+  .atletasMini{max-height:none!important;overflow:visible!important;background:#fff!important;border:none!important;border-radius:0!important;padding:0!important;margin:0!important}
+  .atletasMini .atletaRow{display:none!important}
+  .printTabla{width:100%;border-collapse:collapse!important;table-layout:fixed}
+  .printTabla th{background:#F2F3F5!important;color:#000!important;font-weight:800!important;font-size:11px;letter-spacing:.5px;text-align:center;padding:9px 4px;border:1.5px solid #000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .printTabla td{border:1.5px solid #000!important;background:#fff!important;color:#000!important;font-size:11px;text-align:center;padding:8px 4px;min-height:28px;word-wrap:break-word}
+  .printTabla td:nth-child(2){text-align:left}
+  .treeRow,.treeRow.competida{background:#fff!important;color:#000!important;border:1px solid #000!important;border-radius:0!important}
+  .treeRow *{color:#000!important;background:#fff!important}
+  .modHead{background:#0B1A2E!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .modHead *{color:#fff!important;background:transparent!important}
+  body.print-org #vistaOrden{display:none!important} body.print-org #vistaModalidad{display:block!important}
+  body.print-orden #vistaModalidad{display:none!important} body.print-orden #vistaOrden{display:block!important}
+  body.print-org .noPrintOrg, body.print-org .modGrupo{display:none!important}
+  body.print-org #cronogramaCard{display:block!important;border:2px solid #000!important;padding:10px!important}
+  body.print-org #cronogramaCard h3{display:none!important}
+  .footerPrint{display:block!important;text-align:center!important;font-size:11px;font-weight:700;color:#000!important;border-top:2px solid #000!important;padding-top:8px;margin-top:14px;background:#fff!important}
+  .footerPrint span{display:block!important;text-align:center!important}
+}
+.footerPrint{display:none}
+</style></head>
+<body>
+<div class="header">
+  <div class="logoTopLeft"><img src="logo.png" alt="JudgePro"></div>
+  <div class="headerCentro"><div class="eventoTitulo" id="tituloPantalla">JUDGEPRO - PÁGINA PRINCIPAL</div><div class="subTitulo">GESTIÓN DE TODA LA COMPETENCIA • EASY JUDGING FOR BODYBUILDING</div></div>
+  <div style="flex-shrink:0"><span class="badge" style="background:#E0F7FF">PRINCIPAL</span></div>
+</div>
+
+<div class="printHead"><div class="printLogoLeft"><img id="logoJudgePrint" src="logo-eslogan.png" alt="JudgePro" onerror="this.style.display='none';document.getElementById('logoJudgeTexto').style.display='block'"><span id="logoJudgeTexto" class="printLogoTexto">JUDGEPRO</span></div><div class="printCentro"><h1 id="printTitulo">MR QUITO 2026</h1><p id="printEvento">27 NOV - QUITO</p></div><div class="printLogosRight"><img id="logoOrg1Print" alt=""><img id="logoOrg2Print" alt=""></div></div>
+<div class="printSub" id="printSub">LISTADO DE COMPETENCIA</div>
+
+<div class="stats">
+  <div class="statBox"><b id="totalAtletas">0</b><span>ATLETAS</span></div>
+  <div class="statBox"><b id="totalTarimas">0</b><span>TARIMAS / CATEGORÍAS</span></div>
+  <div class="statBox"><b id="totalCompetidas">0</b><span>COMPETIDAS</span></div>
+  <div class="statBox"><b id="totalPend">0</b><span>PENDIENTES</span></div>
+</div>
+<div class="bar">
+  <button class="btnTop" style="background:#00ABE8;color:#fff" onclick="location.href='conectar_jueces.html'">📱 CONECTAR JUECES</button>
+  <button class="btnTop" style="background:#0B1A2E;color:#fff" onclick="ordenPreferencial()">⚡ ORDEN AUTO: NOVATOS > CLASIFICADOS</button>
+  <button class="btnTop" style="background:#fff;border:1px solid #0B1A2E" onclick="exportarExcel()">📊 EXPORTAR EXCEL</button>
+  <button class="btnTop" style="background:#fff;border:1px solid #0B1A2E" onclick="location.href='pesaje.html'">← PESAJE</button>
+  <button class="btnTop" style="background:#fff;border:1px solid #E5E7EB" onclick="rearmar()">🔄 RE-ARMAR AUTO</button>
+  <button class="btnTop" style="background:#00C853;color:#fff" onclick="location.href='absolutos2.html'">🏆 ABSOLUTO</button>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tabMod" onclick="mostrarVista('MODALIDAD')">🧩 ORGANIZACIÓN</div>
+  <div class="tab" id="tabOrden" onclick="mostrarVista('ORDEN')">🏆 LISTADO DE COMPETENCIA</div>
+</div>
+<div style="text-align:center;font-size:11px;color:#6B7280;margin:8px 14px" id="hintVista">Estructura de la competencia: Modalidad → Categoría → Nivel → División. Aquí imprimes el cronograma.</div>
+
+<div id="vistaModalidad"></div>
+<div id="vistaOrden" style="display:none"><div id="listaTarimas"></div></div>
+<div class="footerPesaje">Desarrollado por <b>Fernando A. Arriaga</b> creador y propietario.<br>© 2026 JudgePro - Todos los derechos reservados<br>Contacto: 0987144752 - alzarriaga593@gmail.com</div>
+<div class="footerPrint"><span>Generado por JudgePro - Sistema Oficial del Evento.</span></div>
+
+<script>
+function cargarEncabezado(){ try{ const cfg=JSON.parse(localStorage.getItem('easy_competencia')||'{}'); if(cfg.nombre){ document.getElementById('tituloPantalla').textContent=cfg.nombre.toUpperCase()+' - PÁGINA PRINCIPAL'; document.getElementById('printTitulo').textContent=cfg.nombre.toUpperCase(); document.getElementById('printEvento').textContent=((cfg.fecha||'27 NOV')+' - '+(cfg.lugar||cfg.ciudad||'QUITO')).toUpperCase(); document.title='JUDGEPRO - '+cfg.nombre; } }catch(e){} }
+cargarEncabezado();
+function getCompIdCat(){ return localStorage.getItem('judgepro_competencia_activa_id') || ''; }
+function leerPorCompCat(k){
+  try{
+    var id = getCompIdCat();
+    if(id){ return localStorage.getItem(k + '__' + id); }
+    return localStorage.getItem(k);
+  }catch(e){ return null; }
+}
+function guardarPorCompCat(k, valor){
+  try{
+    var id = getCompIdCat();
+    if(id){ localStorage.setItem(k + '__' + id, valor); return; }
+    localStorage.setItem(k, valor);
+  }catch(e){}
+}
+/* === SOLO IMPRESION - LOGOS + CUADRICULA === */
+function cargarLogosPrint(){
+  try{
+    var logos=[];
+    try{ var cfg=JSON.parse(localStorage.getItem('easy_competencia')||'{}');
+      if(cfg.logos && Array.isArray(cfg.logos)) logos=cfg.logos;
+      else if(cfg.logoOrganizador) logos=[cfg.logoOrganizador, cfg.logoOrganizador2||cfg.logo2||''].filter(Boolean);
+      else if(cfg.logo1||cfg.logo2) logos=[cfg.logo1,cfg.logo2].filter(Boolean);
+    }catch(e){}
+    if(logos.length===0){
+      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/logo|organizador|evento/i.test(k||'')){ try{ var v=localStorage.getItem(k); if(v && (v.indexOf('data:image')===0 || v.indexOf('http')===0)){ if(v.length>100) logos.push(v); } else { var o=JSON.parse(v||'{}'); if(o && typeof o==='object'){ Object.keys(o).forEach(function(kk){ if(/logo/i.test(kk) && o[kk]) logos.push(o[kk]); }); } } }catch(e){} } }
+      logos=logos.filter(Boolean).slice(0,2);
+    }
+    var i1=document.getElementById('logoOrg1Print'), i2=document.getElementById('logoOrg2Print');
+    if(i1){ if(logos[0]){ i1.src=logos[0]; i1.style.display='block'; } else { i1.style.display='none'; } }
+    if(i2){ if(logos[1]){ i2.src=logos[1]; i2.style.display='block'; } else { i2.style.display='none'; } }
+  }catch(e){}
+}
+function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function calcEdad(fechaStr){
+  try{
+    if(!fechaStr) return '';
+    var d=new Date(fechaStr); if(isNaN(d.getTime())) return '';
+    var hoy=new Date(); var e=hoy.getFullYear()-d.getFullYear(); var m=hoy.getMonth()-d.getMonth(); if(m<0||(m===0&&hoy.getDate()<d.getDate())) e--; return e;
+  }catch(e){ return ''; }
+}
+function fmtPeso(v){ if(v==null||v==='') return ''; var s=String(v); if(/kg/i.test(s)) return s; if(!isNaN(Number(s))) return s+'kg'; return s; }
+function fmtTalla(v){ if(v==null||v==='') return ''; var s=String(v); if(/cm/i.test(s)) return s; if(!isNaN(Number(s))) return s+'cm'; return s; }
+function construirTablasPrint(){
+  try{
+    var lista = (typeof tarimas !== 'undefined' ? tarimas : (window.tarimas||[]));
+    document.querySelectorAll('#listaCards .card').forEach(function(card, idx){
+      var numEl = card.querySelector('.ordenNum'); if(numEl) numEl.textContent = (idx+1) + '.';
+      var id=parseInt(card.getAttribute('data-id'));
+      var t=(lista||[]).find(function(x){ return x.id===id; });
+      if(!t) return;
+      var mini=card.querySelector('.atletasMini'); if(!mini) return;
+      var filas=(t.atletas||[]).map(function(a){
+        var fecha=a.fechaNac||a.fecha_nac||a.nacimiento||a.fecha||'';
+        var edad=a.edad; if(edad==null||edad==='') edad=calcEdad(fecha);
+        return '<tr><td>'+escHtml(a.numero||'')+'</td><td>'+escHtml(a.nombre||'')+'</td><td>'+escHtml(a.gym||'')+'</td><td>'+escHtml(fmtPeso(a.peso))+'</td><td>'+escHtml(fmtTalla(a.talla))+'</td><td>'+escHtml(fecha)+'</td><td>'+escHtml(edad)+'</td></tr>';
+      }).join('');
+      if(!filas) filas='<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+      mini.innerHTML='<table class="printTabla"><thead><tr><th style="width:55px">NRO</th><th>NOMBRE</th><th style="width:120px">GYM</th><th style="width:60px">PESO</th><th style="width:60px">TALLA</th><th style="width:95px">FECHA NAC</th><th style="width:55px">EDAD</th></tr></thead><tbody>'+filas+'</tbody></table>';
+    });
+  }catch(e){}
+}
+function actualizarPieImpresion(){
+  cargarLogosPrint();
+  construirTablasPrint();
+}
+function limpiarTituloNavegadorPrint(){ try{ var _t=document.title; document.title=' '; setTimeout(function(){ document.title=_t; },2000); }catch(e){} }
+window.addEventListener('beforeprint', actualizarPieImpresion);
+window.addEventListener('afterprint', function(){ try{ location.reload(); }catch(e){} });
+let atletas=JSON.parse(leerPorCompCat('bw_pesaje')||'[]');
+let tarimas=JSON.parse(leerPorCompCat('bw_tarimas')||'[]');
+window.tarimas = tarimas;
+let vistaActual='MODALIDAD';
+function guardarYSincronizar(){ window.tarimas = tarimas; guardarPorCompCat('bw_tarimas',JSON.stringify(tarimas)); render(); }
+function moverTarima(id,dir){ let idx=tarimas.findIndex(t=>t.id===id); if(idx<0) return; let nuevo=idx+dir; if(nuevo<0||nuevo>=tarimas.length) return; let tmp=tarimas[idx]; tarimas[idx]=tarimas[nuevo]; tarimas[nuevo]=tmp; guardarYSincronizar(); }
+function getOrdenModalidades(){ let orden=[]; tarimas.forEach(t=>{ if(!orden.includes(t.modalidad)) orden.push(t.modalidad); }); return orden; }
+function moverModalidad(mod,dir){ let orden=getOrdenModalidades(); let idx=orden.indexOf(mod); if(idx<0) return; let nuevo=idx+dir; if(nuevo<0||nuevo>=orden.length) return; let tmp=orden[idx]; orden[idx]=orden[nuevo]; orden[nuevo]=tmp; let porMod={}; tarimas.forEach(t=>{ if(!porMod[t.modalidad]) porMod[t.modalidad]=[]; porMod[t.modalidad].push(t); }); tarimas=[]; window.tarimas=tarimas; orden.forEach(m=>{ tarimas.push(...(porMod[m]||[])); }); guardarYSincronizar(); }
+function slugKey(str){ return String(str||'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80); }
+function getMasterKey(t){ if(t.masterKey) return t.masterKey; return 'master_'+slugKey(t.modalidad+'-'+t.categoria+'-'+t.division+'-'+(t.nivel||'')); }
+function getMasters(){ try{ return JSON.parse(leerPorCompCat('bw_masters')||'{}'); }catch(e){ return {}; } }
+function getEstadoTarima(t){ let m=getMasters()[getMasterKey(t)]; if(!m) return 'PENDIENTE'; if(m.estado==='EN_VIVO') return 'EN_VIVO'; if(m.estado==='COMPETIDA') return 'COMPETIDA'; return 'PENDIENTE'; }
+function mostrarVista(v){ vistaActual=v; document.getElementById('tabMod').classList.toggle('active',v==='MODALIDAD'); document.getElementById('tabOrden').classList.toggle('active',v==='ORDEN'); document.getElementById('vistaModalidad').style.display=v==='MODALIDAD'?'block':'none'; document.getElementById('vistaOrden').style.display=v==='ORDEN'?'block':'none'; document.getElementById('hintVista').textContent=v==='MODALIDAD'?'Estructura de la competencia: Modalidad → Categoría → Nivel → División. Aquí imprimes el cronograma.':'Orden exacto en que salen a competir, con cada competidor. Puedes agregar o eliminar atleta. Cada categoría tiene su propia MÁSTER con su respaldo.'; render(); }
+function detectarNivel(t){ if(t.nivel) return t.nivel.toUpperCase(); let txt=`${t.nombreTarima} ${t.modalidad} ${t.categoria} ${t.division}`.toUpperCase(); if(txt.includes('NOVATO')) return 'NOVATO'; if(txt.includes('CLASIFICADO')) return 'CLASIFICADO'; return 'OPEN'; }
+function detectarSubOrden(t){ let txt=`${t.categoria} ${t.division} ${t.modalidad}`.toUpperCase(); if(txt.includes('INFANTIL')) return 1; if(txt.includes('CAPACIDAD')||txt.includes('SILLA')||txt.includes('DISCAPAC')) return 2; if(txt.includes('CADETE')) return 3; if(txt.includes('SUB JUNIOR')) return 4; if(txt.includes('JUNIOR')) return 5; if(txt.includes('MASTER')) return 6; if(txt.includes('SENIOR')) return 7; return 8; }
+function rearmar(){ atletas=JSON.parse(leerPorCompCat('bw_pesaje')||'[]'); if(atletas.length===0){ alert('No hay atletas en pesaje.html'); return; } let grupos={}; atletas.forEach(a=>{ let modalidad=a.modalidad||'SIN MODALIDAD'; let categoria=a.categoria||'SIN CATEGORIA'; let division=a.division||'SIN DIVISION'; let nivel=(a.nivel||'SIN NIVEL').toUpperCase(); let key=`${modalidad} || ${categoria} || ${division} || ${nivel}`; if(!grupos[key]) grupos[key]={modalidad,categoria,division,nivel,atletas:[]}; grupos[key].atletas.push(a); }); tarimas=Object.values(grupos).map((g,i)=>{ let t={id:Date.now()+i,nombreTarima:`${g.modalidad} - ${g.categoria} - ${g.division} - ${g.nivel}`,modalidad:g.modalidad,categoria:g.categoria,division:g.division,nivel:g.nivel,atletas:g.atletas}; t.masterKey=getMasterKey(t); return t; }); window.tarimas=tarimas; guardarPorCompCat('bw_tarimas',JSON.stringify(tarimas)); render(); }
+function competirTarima(id){ let t=tarimas.find(x=>x.id===id); if(!t) return; t.masterKey=getMasterKey(t); guardarPorCompCat('bw_tarima_activa',JSON.stringify(t)); guardarPorCompCat('bw_atletas_competencia',JSON.stringify(t.atletas)); guardarPorCompCat('afpp_atl',JSON.stringify(t.atletas)); guardarPorCompCat('afpp_vot',JSON.stringify({})); try{ localStorage.removeItem('bw_master_encerado'); var _cid=getCompIdCat(); if(_cid) localStorage.removeItem('bw_master_encerado__'+_cid); }catch(e){} let masters=getMasters(); masters[t.masterKey]={masterKey:t.masterKey,modalidad:t.modalidad,categoria:t.categoria,division:t.division,nivel:t.nivel,nombreTarima:t.nombreTarima,atletas:t.atletas,votos:{},numJ:3,estado:'EN_VIVO',creada:new Date().toISOString()}; guardarPorCompCat('bw_masters',JSON.stringify(masters)); alert(`TARIMA ACTIVADA:\n${t.nombreTarima}\n${t.atletas.length} atletas\n\nSe abrirá la hoja de esta categoría.`); location.href='master.html'; }
+function verMasterTarima(id){ let t=tarimas.find(x=>x.id===id); if(!t) return; t.masterKey=getMasterKey(t); guardarPorCompCat('bw_tarima_activa',JSON.stringify(t)); try{ localStorage.removeItem('bw_master_encerado'); var _cid2=getCompIdCat(); if(_cid2) localStorage.removeItem('bw_master_encerado__'+_cid2); }catch(e){} location.href='master.html'; }
+function borrarTarima(id){ if(!confirm('¿Borrar esta tarima? Su MASTER guardada NO se borra, queda como respaldo.')) return; tarimas=tarimas.filter(t=>t.id!==id); window.tarimas=tarimas; guardarYSincronizar(); }
+function agregarAtletaTarima(id){ let t=tarimas.find(x=>x.id===id); if(!t) return; let fuera=atletas.filter(a=>!t.atletas.some(x=>String(x.cedula||x.nombre)===String(a.cedula||a.nombre))); let lista=fuera.length?fuera.map((a,i)=>`${i+1}. ${a.numero||''} ${a.nombre} - ${a.modalidad} ${a.categoria}`).join('\n'):'(No hay atletas fuera de esta tarima en Pesaje)'; let op=prompt(`AGREGAR ATLETA A:\n${t.nombreTarima}\n\nElige un número de la lista:\n${lista}\n\nO escribe 0 para crear uno nuevo manual:`); if(op===null) return; op=parseInt(op); if(op===0){ let num=prompt('NÚMERO del atleta:')||''; let nom=prompt('NOMBRE COMPLETO:'); if(!nom) return; let gym=prompt('GYM:')||''; let nuevo={id:Date.now(),numero:num,nombre:nom.toUpperCase(),gym:gym.toUpperCase(),modalidad:t.modalidad,categoria:t.categoria,division:t.division,nivel:t.nivel,peso:'',talla:''}; t.atletas.push(nuevo); atletas.push(nuevo); guardarPorCompCat('bw_pesaje',JSON.stringify(atletas)); } else if(op>=1 && op<=fuera.length){ t.atletas.push(fuera[op-1]); } else { alert('Opción no válida'); return; } guardarYSincronizar(); }
+function eliminarAtletaTarima(tarimaId, atletaIdx){ let t=tarimas.find(x=>x.id===tarimaId); if(!t) return; let a=t.atletas[atletaIdx]; if(!confirm(`¿Eliminar a ${a.nombre} de esta categoría?\nNo se borra de Pesaje, solo de esta tarima.`)) return; t.atletas.splice(atletaIdx,1); guardarYSincronizar(); }
+function imprimirCronograma(){ limpiarTituloNavegadorPrint(); document.getElementById('printSub').textContent='RESUMEN • ORGANIZACIÓN • QUÉ MODALIDAD, CATEGORÍA Y NIVEL SALE PRIMERO'; document.body.classList.remove('print-orden'); document.body.classList.add('print-org'); mostrarVista('MODALIDAD'); actualizarPieImpresion(); setTimeout(()=>window.print(),100); setTimeout(()=>document.body.classList.remove('print-org'),1000); }
+function imprimirOrdenCompetencia(){ limpiarTituloNavegadorPrint(); document.getElementById('printSub').textContent='LISTADO DE COMPETENCIA'; document.body.classList.remove('print-org'); document.body.classList.add('print-orden'); mostrarVista('ORDEN'); actualizarPieImpresion(); setTimeout(()=>window.print(),150); setTimeout(()=>document.body.classList.remove('print-orden'),1000); }
+function ordenPreferencial(){ const ordenNivel={'NOVATO':1,'CLASIFICADO':2,'OPEN':3,'SIN NIVEL':4}; tarimas.sort((a,b)=>{ let na=detectarNivel(a),nb=detectarNivel(b); if(ordenNivel[na]!==ordenNivel[nb]) return (ordenNivel[na]||99)-(ordenNivel[nb]||99); let sa=detectarSubOrden(a),sb=detectarSubOrden(b); if(sa!==sb) return sa-sb; return a.modalidad.localeCompare(b.modalidad)||a.division.localeCompare(b.division); }); guardarYSincronizar(); alert('Ordenado: NOVATOS primero, luego CLASIFICADOS. Ya se ve igual en ORGANIZACIÓN y en LISTADO.'); }
+function exportarExcel(){ if(tarimas.length===0){alert('No hay tarimas');return} let datos=tarimas.map((t,i)=>({ORDEN:i+1,MODALIDAD:t.modalidad,NIVEL:detectarNivel(t),CATEGORIA:t.categoria,DIVISION:t.division,ESTADO:getEstadoTarima(t),NUM_ATLETAS:t.atletas.length,ATLETAS:t.atletas.map(a=>a.nombre).join(' / ')})); let ws=XLSX.utils.json_to_sheet(datos); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"ORDEN COMPETENCIA"); XLSX.writeFile(wb,`ORDEN_CATEGORIAS_${new Date().toISOString().slice(0,10)}.xlsx`); }
+function render(){
+  document.getElementById('totalAtletas').innerText=atletas.length; document.getElementById('totalTarimas').innerText=tarimas.length;
+  let comp=tarimas.filter(t=>getEstadoTarima(t)==='COMPETIDA').length; document.getElementById('totalCompetidas').innerText=comp; document.getElementById('totalPend').innerText=tarimas.length-comp;
+  let porMod={}; tarimas.forEach(t=>{ if(!porMod[t.modalidad]) porMod[t.modalidad]=[]; porMod[t.modalidad].push(t); });
+  let ordenMod=getOrdenModalidades();
+  let htmlOrg=`<div class="noPrintOrg" style="margin:0 14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btnTop" style="background:#0B1A2E;color:#fff" onclick="imprimirCronograma()">🖨️ IMPRIMIR CRONOGRAMA / RESUMEN</button><button class="btnTop" style="background:#fff;border:1px solid #0B1A2E" onclick="exportarExcel()">📊 EXPORTAR CRONOGRAMA EXCEL</button></div><div class="noPrintOrg" style="text-align:center;font-size:11px;color:#6B7280;margin:6px 14px">↕ Arrastra cada bloque de MODALIDAD o cada bloque de categoría, o usa ⬆️ ⬇️. Si lo mueves aquí, se mueve también en LISTADO DE COMPETENCIA.</div><div id="listaModGrupos">`;
+  ordenMod.forEach(mod=>{ let lista=porMod[mod]; let totalAtl=lista.reduce((s,t)=>s+t.atletas.length,0); htmlOrg+=`<div class="modGrupo" data-modalidad="${mod}"><div class="modHead"><span style="display:flex;gap:8px;align-items:center"><span class="dragHandle noPrint" style="color:#fff">↕</span><span>🧩 ${mod.toUpperCase()}</span></span><span style="display:flex;gap:6px;align-items:center"><span>${lista.length} CATEGORÍAS • ${totalAtl} ATLETAS</span><span class="noPrint" style="display:flex;gap:4px"><button class="btnMini" style="background:#fff;color:#0B1A2E" onclick="moverModalidad('${mod.replace(/'/g,"\\'")}',-1)">⬆️</button><button class="btnMini" style="background:#fff;color:#0B1A2E" onclick="moverModalidad('${mod.replace(/'/g,"\\'")}',1)">⬇️</button></span></span></div><div class="tree" data-modalidad="${mod}">`; lista.forEach(t=>{ let pos=tarimas.findIndex(x=>x.id===t.id); htmlOrg+=`<div class="treeRow" data-id="${t.id}"><div style="display:flex;gap:6px;align-items:center"><span class="dragHandle noPrint">↕</span><div><b>📂 ${t.categoria} — ${t.nivel}</b><br><span>▸ ${t.division} (${t.atletas.length} atletas) • POSICIÓN #${pos+1} EN ORDEN</span></div></div><div style="display:flex;gap:4px;flex-shrink:0" class="noPrint"><button class="btnMini" onclick="moverTarima(${t.id},-1)">⬆️</button><button class="btnMini" onclick="moverTarima(${t.id},1)">⬇️</button></div></div>`; }); htmlOrg+=`</div></div>`; });
+  htmlOrg+=`</div>`;
+  htmlOrg+=`<div class="card" id="cronogramaCard"><h3>📋 CRONOGRAMA - ORDEN EN QUE SALE LA COMPETENCIA</h3><div style="font-size:12px;line-height:2" id="listaCronograma">`; tarimas.forEach((t,i)=>{ let est=getEstadoTarima(t); let claseCrono=est==='COMPETIDA'?'competida':''; htmlOrg+=`<div class="treeRow ${claseCrono}" data-id="${t.id}"><div><b>${i+1}.</b> ${t.modalidad} — <b>${t.categoria}</b> — ${t.nivel} — ${t.division} <span style="color:#6B7280">(${t.atletas.length} atletas) ${est==='COMPETIDA'?'✅ CATEGORIA COMPETIDA':est==='EN_VIVO'?'🔴':''}</span></div><div style="display:flex;gap:4px" class="noPrint"><span class="dragHandle">↕</span><button class="btnMini" onclick="moverTarima(${t.id},-1)">⬆️</button><button class="btnMini" onclick="moverTarima(${t.id},1)">⬇️</button></div></div>`; }); htmlOrg+=`</div></div>`;
+  if(tarimas.length===0) htmlOrg=`<div class="card" style="text-align:center"><h3>No hay tarimas armadas</h3><p>Dale a RE-ARMAR AUTO</p></div>`;
+  document.getElementById('vistaModalidad').innerHTML=htmlOrg;
+  let listaModEl=document.getElementById('listaModGrupos');
+  if(listaModEl){ Sortable.create(listaModEl,{handle:'.modHead',animation:150,ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',draggable:'.modGrupo',onEnd:function(evt){ let mods=[...listaModEl.querySelectorAll('.modGrupo')].map(el=>el.dataset.modalidad); let porMod2={}; tarimas.forEach(t=>{ if(!porMod2[t.modalidad]) porMod2[t.modalidad]=[]; porMod2[t.modalidad].push(t); }); let nuevo=[]; mods.forEach(m=>{ nuevo.push(...(porMod2[m]||[])); }); tarimas=nuevo; window.tarimas=tarimas; guardarYSincronizar(); }}); }
+  document.querySelectorAll('#vistaModalidad .tree').forEach(treeEl=>{
+    Sortable.create(treeEl,{handle:'.dragHandle',animation:150,ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',onEnd:function(evt){
+      let ids=[...treeEl.querySelectorAll('.treeRow')].map(el=>parseInt(el.dataset.id));
+      let ordenados=ids.map(id=>tarimas.find(t=>t.id===id)).filter(Boolean);
+      let resto=tarimas.filter(t=>!ids.includes(t.id));
+      let primerPos=tarimas.findIndex(t=>ids.includes(t.id)); if(primerPos<0) primerPos=0;
+      tarimas=[...resto.slice(0,primerPos),...ordenados,...resto.slice(primerPos)];
+      window.tarimas=tarimas;
+      guardarYSincronizar();
+    }});
+  });
+  let cronoEl=document.getElementById('listaCronograma');
+  if(cronoEl){ Sortable.create(cronoEl,{handle:'.dragHandle',animation:150,ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',onEnd:function(evt){ let ids=[...cronoEl.querySelectorAll('.treeRow')].map(el=>parseInt(el.dataset.id)); let ordenados=ids.map(id=>tarimas.find(t=>t.id===id)).filter(Boolean); tarimas=ordenados; window.tarimas=tarimas; guardarYSincronizar(); }}); }
+  let div=document.getElementById('listaTarimas'); let htmlOrden=`<div style="margin:0 14px;display:flex;gap:8px;flex-wrap:wrap" class="noPrint"><button class="btnTop" style="background:#0B1A2E;color:#fff" onclick="imprimirOrdenCompetencia()">🖨️ IMPRIMIR LISTADO DE CATEGORÍAS</button><button class="btnTop" style="background:#fff;border:1px solid #0B1A2E" onclick="exportarExcel()">📊 EXPORTAR EXCEL</button></div><div style="text-align:center;font-size:11px;color:#6B7280;margin:6px 14px" class="noPrint">↕ Arrastra cada tarjeta o usa ⬆️ ⬇️. Si lo mueves aquí, se mueve también en ORGANIZACIÓN.</div><div id="listaCards"></div>`; div.innerHTML=htmlOrden; if(tarimas.length===0){ div.innerHTML+=`<div class="card" style="text-align:center"><h3>No hay tarimas armadas</h3></div>`; return; }
+  let contCards=document.getElementById('listaCards');
+  tarimas.forEach((t,idx)=>{ let nivel=detectarNivel(t); let clase=nivel==='NOVATO'?'novato':nivel==='CLASIFICADO'?'clasificado':'open'; let est=getEstadoTarima(t); let esCompetida=est==='COMPETIDA'; let claseCompetida=esCompetida?' competida':''; let badge=est==='COMPETIDA'?'<span class="badge badge-listo">✅ COMPETIDA</span>':est==='EN_VIVO'?'<span class="badge badge-vivo">🔴 EN VIVO</span>':'<span class="badge badge-pend">⏳ PENDIENTE</span>'; let bannerCompetida=esCompetida?`<div class="bannerCompetida">✅ CATEGORIA COMPETIDA - YA SE REGISTRÓ LA PUNTUACIÓN</div>`:''; let atletasHtml=t.atletas.length?t.atletas.map((a,ai)=>`<div class="atletaRow"><span><b>${a.numero||'-'}</b> - ${a.nombre} - ${a.peso?a.peso+'kg ':''}${a.talla?a.talla+'cm ':''}- ${a.gym||''} - ${a.nivel||''}</span><button class="btnDel noPrint" onclick="eliminarAtletaTarima(${t.id},${ai})">❌ Eliminar</button></div>`).join(''):'<div style="color:#6B7280">Sin atletas. Dale a + Agregar Atleta.</div>'; contCards.innerHTML+=`<div class="card ${clase}${claseCompetida}" data-id="${t.id}"><h3><span class="ordenNum">#${idx+1}</span> ${t.nombreTarima} <span class="badge" style="background:#E0F7FF">${t.atletas.length} ATLETAS</span> ${badge}</h3>${bannerCompetida}<div class="infoLinea" style="font-size:11px;color:#6B7280">MODALIDAD: ${t.modalidad} | CATEGORIA: ${t.categoria} | DIVISION: ${t.division} | NIVEL: ${t.nivel||nivel}</div><div class="atletasMini">${atletasHtml}</div><div style="display:flex;gap:6px;flex-wrap:wrap" class="noPrint"><button class="btnAdd" onclick="agregarAtletaTarima(${t.id})">➕ AGREGAR ATLETA</button><button class="btnMini" onclick="imprimirOrdenCompetencia()">🖨️ Imprimir esta lista</button><button class="btnMini" onclick="moverTarima(${t.id},-1)">⬆️ SUBIR</button><button class="btnMini" onclick="moverTarima(${t.id},1)">⬇️ BAJAR</button></div>${est==='COMPETIDA'?`<button class="btnVer" onclick="verMasterTarima(${t.id})">👁️ VER MÁSTER / REVISAR RESULTADOS</button><button class="btnComp" onclick="competirTarima(${t.id})">🔄 VOLVER A COMPETIR (No borra respaldo)</button>`:`<button class="btnComp" onclick="competirTarima(${t.id})">🏆 COMPETIR ESTA CATEGORIA</button>`}<div style="text-align:right;margin-top:5px" class="noPrint"><button class="btnDel" onclick="borrarTarima(${t.id})">Borrar</button> <span style="font-size:10px;color:#888">↕ Arrastra para mover</span></div></div>`; });
+  Sortable.create(contCards,{animation:150,ghostClass:'drag-ghost',draggable:'.card',onEnd:function(evt){ let item=tarimas.splice(evt.oldIndex,1)[0]; tarimas.splice(evt.newIndex,0,item); window.tarimas=tarimas; guardarYSincronizar(); }});
+}
+if(atletas.length>0 && tarimas.length===0){ rearmar(); } else { render(); }
+try{
+  var _flagVista = localStorage.getItem('judgepro_volver_vista');
+  var _paramVista = new URLSearchParams(location.search).get('vista');
+  var _ref = (document.referrer||'').toLowerCase();
+  var _vieneDeMaster = _ref.indexOf('master')!==-1 || _ref.indexOf('absoluto')!==-1;
+  if(_flagVista==='ORDEN' || _paramVista==='ORDEN' || _vieneDeMaster){
+    localStorage.removeItem('judgepro_volver_vista');
+    mostrarVista('ORDEN');
+  }
+}catch(e){}
+</script></body></html>

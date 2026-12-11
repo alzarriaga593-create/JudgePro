@@ -121,6 +121,7 @@ td.raw .box{background:#0B1A2E;color:#fff;border:none}
   <label class="switch"><input type="checkbox" id="switchModoMaster" onchange="cambiarModoMaster()"><span class="slider"></span></label>
   <span class="lbl" id="labelAutoMaster" style="font-weight:800;font-size:11px;letter-spacing:.5px;color:#9CA3AF">✈️ AUTOMÁTICO</span>
   <span id="textoModoMaster">MODO MANUAL</span>
+  <span id="textoFaseMaster" style="font-weight:800;font-size:11px;">🥉 FASE: CATEGORÍA</span>
   <span class="sep"></span>
   <span style="font-weight:800;color:#0B1A2E;font-size:11px">JUECES: <span id="numJ">0</span></span>
   <span class="sep"></span>
@@ -268,9 +269,21 @@ function getFechaEventoActa(){
   try{ var cfg=JSON.parse(localStorage.getItem('easy_competencia')||'{}'); if(cfg.fecha) return cfg.fecha; }catch(e){}
   return new Date().toISOString().slice(0,10);
 }
+let faseActual = 'CATEGORIA';
+async function leerFase(){
+  const { data } = await sb.from('modo_votacion').select('modo').eq('id', 1).maybeSingle();
+  if(data && data.modo){
+    faseActual = data.modo;
+    const el = document.getElementById('textoFaseMaster');
+    if(el) el.textContent = faseActual === 'ABSOLUTO' ? '🏆 FASE: ABSOLUTO' : '🥉 FASE: CATEGORÍA';
+  }
+}
+sb.channel('modo-cambios').on('postgres_changes', {event:'*', schema:'public', table:'modo_votacion'}, (payload)=>{
+  if(payload.new && payload.new.modo){ faseActual = payload.new.modo; leerFase(); }
+}).subscribe();
+leerFase();
 function getModoActual(){ let m=localStorage.getItem('judgepro_modo_competencia'); if(m) return m; try{ let cfg=JSON.parse(localStorage.getItem('easy_competencia')||'{}'); if(cfg.modo) return cfg.modo; }catch(e){} return 'MANUAL'; }
 function aplicarModoUI(){ let modo=getModoActual(); let esAuto=(modo==='AUTOMATICO'); let sw=document.getElementById('switchModoMaster'); if(sw) sw.checked=esAuto; let txt=document.getElementById('textoModoMaster'); if(txt) txt.innerHTML=esAuto?'✈️ MODO <span>AUTOMÁTICO</span>':'MODO MANUAL'; let lm=document.getElementById('labelManualMaster'); let la=document.getElementById('labelAutoMaster'); if(lm) lm.style.color=esAuto?'#9CA3AF':'#0B1A2E'; if(la) la.style.color=esAuto?'#00ABE8':'#9CA3AF'; let t=document.getElementById('tituloPanelJueces'); if(t) t.innerText=esAuto?'👨‍⚖️ JUECES CONECTADOS - MODO AUTOMÁTICO - VOTAN DESDE SU CELULAR':'👨‍⚖️ JUECES - MODO MANUAL - CONFIGURACIÓN RÁPIDA'; }
-
 /* ===== JUECES MANUALES - SOLO AGREGADO ===== */
 function getJuecesManuales(){
   try{

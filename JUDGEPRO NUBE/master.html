@@ -389,7 +389,6 @@ async function confirmarVolverAuto(){
       await q;
     }
   }catch(e){ console.log('Borrar solicitudes al volver a auto:', e); }
-  try{ await fetch('/api/solicitudes-jueces',{method:'DELETE'}).catch(()=>{}); }catch(e){}
   juecesConectadosAuto = [];
   // Aplicar AUTOMATICO
   localStorage.setItem('judgepro_modo_competencia','AUTOMATICO');
@@ -595,14 +594,13 @@ function resetTodo(todo){
   if(todo){ atletas=[]; votos={}; try{ let masters=JSON.parse(leerPorCompMaster('bw_masters')||'{}'); let key=getMasterKeyActual(); if(masters[key]) delete masters[key]; guardarPorCompMaster('bw_masters',JSON.stringify(masters)); }catch(e){} borrarPorCompMaster('bw_tarima_activa'); borrarPorCompMaster('bw_puntuacion_activa'); }
   else { votos={}; try{ let masters=JSON.parse(leerPorCompMaster('bw_masters')||'{}'); let key=getMasterKeyActual(); if(masters[key]){ masters[key].votos={}; masters[key].estado=''; guardarPorCompMaster('bw_masters',JSON.stringify(masters)); } }catch(e){} }
   save(); render();
-  if(todo) fetch('/api/atletas',{method:'DELETE'}).catch(()=>{}); fetch('/api/reset_votos',{method:'POST'}).catch(()=>{});
-}
-function borrarTodoSistema(){ if(!confirm('¿BORRAR TODA LA COMPETENCIA?\n\nBorra evento, base de datos, absolutos, tarima, atletas y votos.\nDespués queda limpio para la siguiente competencia.')) return; ['easy_competencia','bw_base_datos','bw_absolutos','bw_tarima_activa','bw_puntuacion_activa','afpp_atl','afpp_vot','bw_categorias','bw_competencia','bw_tarima','bw_pesaje','bw_master_encerado','judgepro_modo_competencia','judgepro_jueces_tarima'].forEach(k=>{ borrarPorCompMaster(k); localStorage.removeItem(k); }); fetch('/api/atletas',{method:'DELETE'}).catch(()=>{}); fetch('/api/reset_votos',{method:'POST'}).catch(()=>{}); alert('✅ TODO BORRADO. Recarga y crea tu competencia nueva en configuracion.html'); location.reload(); }
-async function enviarInfo(){ if(MASTER_ENCERADO){ try{ await fetch('/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({evento:'',lugar:'',nivel:'',modalidad:'',categoria:'',division:''})}); }catch(e){} document.getElementById('serverStatus').innerText='✓ Encerado - listo para nueva tarima'; return; } actualizarHeaderMaster(); let info={evento:document.getElementById('evento').value,lugar:document.getElementById('lugar').value,nivel:document.getElementById('nivel').value,modalidad:document.getElementById('modalidad').value,categoria:document.getElementById('categoria').value,division:document.getElementById('division').value}; try{await fetch('/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(info)}); document.getElementById('serverStatus').innerText='✓ Enviado a jueces: '+info.categoria+' '+info.division;}catch(e){document.getElementById('serverStatus').innerText='Modo local - Tarima: '+(tarimaActiva?tarimaActiva.nombreTarima:'');} }
-async function actualizarMaster(){ MASTER_ENCERADO=true; guardarPorCompMaster('bw_master_encerado','1'); borrarPorCompMaster('bw_tarima_activa'); borrarPorCompMaster('bw_puntuacion_activa'); localStorage.removeItem('easy_competencia'); guardarPorCompMaster('afpp_atl',JSON.stringify([])); guardarPorCompMaster('afpp_vot',JSON.stringify({})); tarimaActiva=null; atletas=[]; votos={}; try{ await fetch('/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({evento:'',lugar:'',nivel:'',modalidad:'',categoria:'',division:''})}); }catch(e){} try{ await fetch('/api/atletas',{method:'DELETE'}).catch(()=>{}); }catch(e){} try{ await fetch('/api/reset_votos',{method:'POST'}).catch(()=>{}); }catch(e){} encerarFranjaRoja(); location.reload(); }
-async function syncServer(){ try{ for(let a of atletas){ if(!a.num) continue; await fetch('/api/atletas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:a.num,nombre:a.nombre})}).catch(()=>{}); } }catch(e){} }
-async function cargarVotosJueces(){ try{ if(getModoActual()==='MANUAL') return; let r=await fetch('/api/votos'); if(!r.ok) return; let d=await r.json(); if(d.votos && Object.keys(d.votos).length>0){ let nuevoVotos={}; d.atletas.forEach((atl,idxLocal)=>{ let miIdx=atletas.findIndex(x=>x.num==atl.id); if(miIdx>=0){ let v=d.votos[atl.id]||{}; Object.keys(v).forEach(j=>{ if(!nuevoVotos[miIdx]) nuevoVotos[miIdx]={}; nuevoVotos[miIdx][j]=v[j]; }); } }); if(Object.keys(nuevoVotos).length>0){ votos=nuevoVotos; guardarPorCompMaster('afpp_vot',JSON.stringify(votos)); render(); } } if(!MASTER_ENCERADO) document.getElementById('serverStatus').innerText='Conectado a jueces ● '+(tarimaActiva?tarimaActiva.nombreTarima:''); }catch(e){} }
-function pintarJuecesActa(lista){
+  }
+  function borrarTodoSistema(){ if(!confirm('¿BORRAR TODA LA COMPETENCIA?\n\nBorra evento, base de datos, absolutos, tarima, atletas y votos.\nDespués queda limpio para la siguiente competencia.')) return; ['easy_competencia','bw_base_datos','bw_absolutos','bw_tarima_activa','bw_puntuacion_activa','afpp_atl','afpp_vot','bw_categorias','bw_competencia','bw_tarima','bw_pesaje','bw_master_encerado','judgepro_modo_competencia','judgepro_jueces_tarima'].forEach(k=>{ borrarPorCompMaster(k); localStorage.removeItem(k); }); alert('✅ TODO BORRADO. Recarga y crea tu competencia nueva en configuracion.html'); location.reload(); }
+  async function enviarInfo(){ if(MASTER_ENCERADO){ document.getElementById('serverStatus').innerText='✓ Encerado - listo para nueva tarima'; return; } actualizarHeaderMaster(); let info={evento:document.getElementById('evento').value,lugar:document.getElementById('lugar').value,nivel:document.getElementById('nivel').value,modalidad:document.getElementById('modalidad').value,categoria:document.getElementById('categoria').value,division:document.getElementById('division').value}; document.getElementById('serverStatus').innerText='✓ Tarima: '+info.categoria+' '+info.division; }
+  async function actualizarMaster(){ MASTER_ENCERADO=true; guardarPorCompMaster('bw_master_encerado','1'); borrarPorCompMaster('bw_tarima_activa'); borrarPorCompMaster('bw_puntuacion_activa'); localStorage.removeItem('easy_competencia'); guardarPorCompMaster('afpp_atl',JSON.stringify([])); guardarPorCompMaster('afpp_vot',JSON.stringify({})); tarimaActiva=null; atletas=[]; votos={}; encerarFranjaRoja(); location.reload(); }
+  async function syncServer(){ return; }
+  async function cargarVotosJueces(){ return; }
+  function pintarJuecesActa(lista){
   let div=document.getElementById('listaJuecesActa');
   if(!lista || lista.length===0){ div.innerHTML='<div style="text-align:center;padding:10px">Sin jueces registrados</div>'; return; }
   div.innerHTML=lista.map(j=>`<div class="firmaRow"><span class="firmaNombre"><b>${j.nombre}</b></span><span class="firmaJuez">JUEZ ${j.num}</span><span class="firmaLine"></span></div>`).join('');
@@ -617,7 +615,7 @@ async function cargarJuecesActa(){
     return;
   }
   try{
-    let r=await fetch('/api/solicitudes-jueces'); let jueces=await r.json();
+    let jueces=juecesConectadosAuto.map(j=>({juez:String(j.num), nombre:j.nombre, estado:'APROBADO'}));    
     let aprobados=jueces.filter(j=>j.estado==='APROBADO').sort((a,b)=>parseInt(a.juez)-parseInt(b.juez));
     juecesConectadosAuto=aprobados.map(j=>({num:parseInt(j.juez),nombre:j.nombre}));
     if(getModoActual()==='AUTOMATICO'){ numJ=juecesConectadosAuto.length; }

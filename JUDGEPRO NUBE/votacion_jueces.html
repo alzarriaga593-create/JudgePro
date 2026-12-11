@@ -24,8 +24,8 @@ button{width:100%;padding:14px;border:none;border-radius:999px;background:#00ABE
 .flechas button{width:28px;height:22px;padding:0;margin:0;background:#F1F5F9;color:#0B1A2E;border:1px solid #E5E7EB;border-radius:6px;font-size:11px;line-height:1;cursor:pointer}
 .flechas button:active{background:#00ABE8;color:#fff}
 #estado{text-align:center;font-weight:800;margin-top:12px;color:#00ABE8}
-#avisoModo{text-align:center;font-weight:300;font-size:12px;letter-spacing:1.5px;padding:0;margin-bottom:12px;background:none;color:#9A9A9A;text-transform:uppercase}
-#avisoModo.absoluto{background:none;color:#6B7280;font-weight:400}
+#avisoFase{text-align:center;font-weight:300;font-size:12px;letter-spacing:1.5px;padding:0;margin-bottom:12px;background:none;color:#9A9A9A;text-transform:uppercase}
+#avisoFase.absoluto{background:none;color:#6B7280;font-weight:400}
 .btnMini{width:48%;padding:10px;font-size:12px;margin-top:0}
 #popupSiguiente{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;align-items:center;justify-content:center;padding:20px}
 #popupSiguiente .popupBox{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -47,7 +47,7 @@ button{width:100%;padding:14px;border:none;border-radius:999px;background:#00ABE
 <div class="logo"><img src="logo.png" alt="LOGO" onerror="this.style.display='none'"></div>
 <h1>VOTACIÓN - JUEZ</h1>
 </div>
-<div id="avisoModo">🥇 MODO: CATEGORÍA</div>
+<div id="avisoFase">🥇 FASE: CATEGORÍA</div>
 
 <div id="paso1">
 <h2>IDENTIFICATE</h2>
@@ -99,13 +99,13 @@ button{width:100%;padding:14px;border:none;border-radius:999px;background:#00ABE
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb = supabase.createClient("https://nllhbcgwfzizouccnsvt.supabase.co","sb_publishable_C2TnH48h6VxphrgH6S-b8Q_XesvbebE");
-let miId = null, miComp = 'GENERAL', tarimaActual = null, ultimoHash = '', modoActual = 'CATEGORIA';
+let miId = null, miComp = 'GENERAL', tarimaActual = null, ultimoHash = '', faseActual = 'CATEGORIA';
 let miCat = '', miRonda = '';
 let votosEnviados = false;
 let intervaloAprobacion = null;
 let intervaloTarima = null;
 let hashCandidato = '', vecesCandidato = 0;
-let ultimoModoVisto = '';
+let ultimaFaseVista = '';
 
 function actualizarDatosJuez(){
   var nom = document.getElementById('nombre').value.trim().toUpperCase();
@@ -117,7 +117,7 @@ function actualizarDatosJuez(){
 }
 function textoEstasEn(){
   if(!tarimaActual) return 'Estás en: SIN TARIMA';
-  if(modoActual==='ABSOLUTO'){
+  if(faseActual==='ABSOLUTO'){
     return 'Estás en: ABSOLUTO - ' + (tarimaActual.modalidad||'');
   }
   return 'Estás en: ' + ((tarimaActual.modalidad||'')+' - '+(tarimaActual.categoria||'')+' '+(tarimaActual.division||'')+' '+(tarimaActual.nivel||'')).trim().toUpperCase();
@@ -207,7 +207,7 @@ async function actualizarJuez(){
   hashCandidato = '';
   vecesCandidato = 0;
   votosEnviados = false;
-  ultimoModoVisto = '';
+  ultimaFaseVista = '';
   if(intervaloAprobacion) clearInterval(intervaloAprobacion);
   intervaloAprobacion = null;
   miId = null;
@@ -217,35 +217,35 @@ async function actualizarJuez(){
   document.getElementById('paso2').style.display = 'none';
   document.getElementById('paso1').style.display = 'block';
   ocultarEsperandoSiguiente();
-  await leerModo();
-  ultimoModoVisto = modoActual;
+  await leerFase();
+  ultimaFaseVista = faseActual;
   await cargarTarima(true);
   document.getElementById('estado2').innerText = '';
   document.getElementById('estado').innerText = 'Actualizado. Ya puedes pedir acceso de nuevo.';
 }
-async function leerModo(){
+async function leerFase(){
   try{
     const { data } = await sb.from('modo_votacion').select('*').eq('id',1).single();
-    if(data && data.modo) modoActual = data.modo;
+    if(data && data.modo) faseActual = data.modo;
   }catch(e){}
-  var aviso = document.getElementById('avisoModo');
+  var aviso = document.getElementById('avisoFase');
   if(aviso){
-    if(modoActual==='ABSOLUTO'){ aviso.innerText = '🏆 MODO: ABSOLUTO'; aviso.className = 'absoluto'; }
-    else { aviso.innerText = '🥇 MODO: CATEGORÍA'; aviso.className = ''; }
+    if(faseActual==='ABSOLUTO'){ aviso.innerText = '🏆 FASE: ABSOLUTO'; aviso.className = 'absoluto'; }
+    else { aviso.innerText = '🥇 FASE: CATEGORÍA'; aviso.className = ''; }
   }
-  return modoActual;
-  // AUTO: si el MASTER cambia el modo, el JUEZ cambia solo sin F5
+  return faseActual;
+  // AUTO: si el MASTER cambia el FASE, el JUEZ cambia solo sin F5
 sb.channel('modo-cambios')
   .on('postgres_changes', {event:'UPDATE', schema:'public', table:'modo_votacion'}, async (payload)=>{
     if(payload.new && payload.new.modo){
-      modoActual = payload.new.modo;
-      await leerModo();
+      faseActual = payload.new.modo;
+      await leerFase();
       if(typeof cargarTarimaActual === 'function') cargarTarimaActual();
       if(typeof render === 'function') render();
     }
   }).subscribe();
 // Respaldo cada 3 seg por si falla el realtime
-setInterval(async ()=>{ const antes = modoActual; await leerModo(); if(modoActual !== antes){ if(typeof cargarTarimaActual === 'function') cargarTarimaActual(); } }, 3000);
+setInterval(async ()=>{ const antes = faseActual; await leerFase(); if(faseActual !== antes){ if(typeof cargarTarimaActual === 'function') cargarTarimaActual(); } }, 3000);
 }
 function aplicarTarima(hash, nueva, esAbsoluto, forzar){
   if(hash === ultimoHash && !forzar) return;
@@ -288,8 +288,8 @@ function aplicarTarima(hash, nueva, esAbsoluto, forzar){
   }
 }
 async function cargarTarima(forzar){
-  await leerModo();
-  if(modoActual==='ABSOLUTO'){
+  await leerFase();
+  if(faseActual==='ABSOLUTO'){
     const { data } = await sb.from('tarima_absoluto_activa').select('*').eq('id',1).single();
     if(!data || !data.atletas || !data.atletas.length) return;
     const nueva = { atletas: data.atletas, modalidad: data.modalidad, categoria: 'ABSOLUTO', division: '', nivel: '', nombre_tarima: 'ABSOLUTO', competencia_id: data.competencia_id || ('ABSOLUTO_' + (data.modalidad||'')) };

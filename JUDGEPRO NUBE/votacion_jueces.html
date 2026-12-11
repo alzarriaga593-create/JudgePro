@@ -234,6 +234,18 @@ async function leerModo(){
     else { aviso.innerText = '🥇 MODO: CATEGORÍA'; aviso.className = ''; }
   }
   return modoActual;
+  // AUTO: si el MASTER cambia el modo, el JUEZ cambia solo sin F5
+sb.channel('modo-cambios')
+  .on('postgres_changes', {event:'UPDATE', schema:'public', table:'modo_votacion'}, async (payload)=>{
+    if(payload.new && payload.new.modo){
+      modoActual = payload.new.modo;
+      await leerModo();
+      if(typeof cargarTarimaActual === 'function') cargarTarimaActual();
+      if(typeof render === 'function') render();
+    }
+  }).subscribe();
+// Respaldo cada 3 seg por si falla el realtime
+setInterval(async ()=>{ const antes = modoActual; await leerModo(); if(modoActual !== antes){ if(typeof cargarTarimaActual === 'function') cargarTarimaActual(); } }, 3000);
 }
 function aplicarTarima(hash, nueva, esAbsoluto, forzar){
   if(hash === ultimoHash && !forzar) return;
@@ -394,10 +406,8 @@ async function enviarVotos(){
   document.getElementById('estado2').innerText = '✅ VOTACIÓN ENVIADA. Ya llegó al Master.';
   mostrarPopupSiguiente();
 }
-try{ localStorage.removeItem('votacion_jueces_id'); }catch(e){}
-miId = null;
-document.getElementById('paso1').style.display = 'block';
-document.getElementById('paso2').style.display = 'none';
+document.getElementById('paso1').style.display = 'none';
+document.getElementById('paso2').style.display = 'block';
 cargarTarima(false);
 iniciarTimerTarima();
 </script>

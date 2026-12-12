@@ -1,1 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hoja de Puntuación - Categorías</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#f0f2f5;padding:12px}
+  .header{background:#1a237e;color:#fff;padding:14px;text-align:center;border-radius:10px;margin-bottom:12px}
+  .header h1{font-size:20px}
+  .header p{font-size:13px;opacity:.9}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+  .controls button{padding:10px 16px;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+  .btn-reset{background:#c62828;color:#fff}
+  .btn-refresh{background:#1565c0;color:#fff}
+  .status{text-align:center;font-size:13px;margin-bottom:10px;color:#333}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+  th{background:#1a237e;color:#fff;padding:10px;font-size:13px}
+  td{padding:10px;border-bottom:1px solid #eee;text-align:center;font-size:14px}
+  td.nombre{text-align:left;font-weight:700}
+  .total{font-weight:900;font-size:16px}
+  .voto{font-weight:700}
+  .voto.vacio{color:#bbb}
+  .tarima{background:#fff3cd}
+  .footer{text-align:center;font-size:12px;color:#666;margin-top:10px}
+</style>
+</head>
+<body>
 
+<div class="header">
+  <h1>HOJA DE PUNTUACIÓN - CATEGORÍAS</h1>
+  <p id="infoTarima">Esperando tarima...</p>
+</div>
+
+<div class="controls">
+  <button class="btn-refresh" onclick="cargarDatos()">🔄 Actualizar</button>
+  <button class="btn-reset" onclick="resetearCategoria()">🗑️ RESET Categoría Actual</button>
+</div>
+
+<div class="status" id="status">Conectando...</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Atleta</th>
+      <th>Juez 1</th>
+      <th>Juez 2</th>
+      <th>Juez 3</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+  <tbody id="tbodyAtletas">
+    <tr><td colspan="6">Cargando...</td></tr>
+  </tbody>
+</table>
+
+<div class="footer">Mismo diseño, misma lógica - Código limpio sin parches</div>
+
+<script>
+// ============ CONFIG ÚNICA - UNA SOLA FUENTE DE VERDAD ============
+const SUPABASE_URL = "NEXT_PUBLIC_SUPABASE_URL=https://nllhbcgwfzizouccnsvt.supabase.co";
+const SUPABASE_KEY = "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_C2TnH48h6VxphrgH6S-b8Q_XesvbebE";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Estado único, sin variables duplicadas
+const estado = {
+  categoriaActual: null,
+  atletas: [],
+  votos: {} // votos[atleta_id] = {juez1, juez2, juez3}
+};
+
+// ============ 1. CARGAR TARIMA ACTUAL ============
+async function cargarTarima(){
+  const { data, error } = await supabase
+    .from('tarima_actual')
+    .select('*')
+    .order('id', {ascending:false})
+    .limit(1)
+    .single();
+
+  if(error || !data){
+    document.getElementById('infoTarima').textContent = "Sin tarima activa";
+    estado.categoriaActual = null;
+    return;
+  }
+  estado.categoriaActual = data.categoria;
+  document.getElementById('infoTarima').textContent = `Categoría: ${data.categoria} | Tarima: ${data.tarima || ''}`;
+}
+
+// ============ 2. CARGAR ATLETAS DE LA CATEGORÍA ============
+async function cargarAtletas(){
+  if(!estado.categoriaActual) return;
+  const { data, error } = await supabase
+    .from('atletas')
+    .select('id, nombre, numero, categoria')
+    .eq('categoria', estado.categoriaActual)
+    .order('numero', {ascending:true});
+
+  if(error){ console.error(error); return; }
+  estado.atletas = data || [];
+}
+
+// ============ 3. CARGAR VOTOS ============
+async function cargarVotos(){
+  if(!estado.categoriaActual) return;
+  const ids = estado.atletas.map(a=>a.id);
+  if(ids.length===0) return;
+
+  const { data, error } = await supabase
+    .from('votos')
+    .select('atleta_id, juez, puntaje')
+    .in('atleta_id', ids);
+
+  if(error){ console.error(error); return; }
+
+  estado.votos = {};
+  (data||[]).forEach(v=>{
+    if(!estado.votos[v.atleta_id]) estado.votos[v.atleta_id] = {};
+    estado.votos[v.atleta_id]['juez'+v.juez] = v.puntaje;
+  });
+}
+
+// ============ 4. DIBUJAR TABLA - MISMO LAYOUT ============
+function dibujar(){
+  const tbody = document.getElementById('tbodyAtletas');
+  if(estado.atletas.length===0){
+    tbody.innerHTML = `<tr><td colspan="6">Sin atletas en esta categoría</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = estado.atletas.map(a=>{
+    const v = estado.votos[a.id] || {};
+    const j1 = v.juez1 ?? '';
+    const j2 = v.juez2 ?? '';
+    const j3 = v.juez3 ?? '';
+    const total = (Number(j1||0)+Number(j2||0)+Number(j3||0)).toFixed(2);
+    return `<tr>
+      <td>${a.numero}</td>
+      <td class="nombre">${a.nombre}</td>
+      <td class="voto ${j1===''?'vacio':''}">${j1===''?'—':j1}</td>
+      <td class="voto ${j2===''?'vacio':''}">${j2===''?'—':j2}</td>
+      <td class="voto ${j3===''?'vacio':''}">${j3===''?'—':j3}</td>
+      <td class="total">${total}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('status').textContent = `Categoría: ${estado.categoriaActual} | ${estado.atletas.length} atletas | Actualizado: ${new Date().toLocaleTimeString()}`;
+}
+
+// ============ 5. FLUJO PRINCIPAL ============
+async function cargarDatos(){
+  await cargarTarima();
+  await cargarAtletas();
+  await cargarVotos();
+  dibujar();
+}
+
+// ============ 6. RESET - BORRA EN SUPABASE, NO SOLO EN PANTALLA ============
+async function resetearCategoria(){
+  if(!estado.categoriaActual) return alert("No hay categoría activa");
+  if(!confirm(`¿Borrar todos los votos de ${estado.categoriaActual}?`)) return;
+  const ids = estado.atletas.map(a=>a.id);
+  const { error } = await supabase.from('votos').delete().in('atleta_id', ids);
+  if(error) return alert("Error al resetear: "+error.message);
+  await cargarDatos();
+  alert("RESET listo en Supabase");
+}
+
+// ============ 7. TIEMPO REAL - SIN PARCHES ============
+supabase.channel('votos-categorias')
+  .on('postgres_changes', {event:'*', schema:'public', table:'votos'}, ()=> cargarDatos())
+  .on('postgres_changes', {event:'*', schema:'public', table:'tarima_actual'}, ()=> cargarDatos())
+  .subscribe();
+
+cargarDatos();
+setInterval(cargarDatos, 15000);
+</script>
+</body>
+</html>

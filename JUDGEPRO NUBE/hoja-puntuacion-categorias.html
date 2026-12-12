@@ -9,74 +9,72 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Inter',Arial,sans-serif;background:#F6F7F9;color:#0B1A2E;padding:12px;border-top:3px solid #00ABE8}
-  /* HEADER LIMPIO - SIN SOMBRA */
-  .topbar{background:#fff;border-radius:8px;padding:10px 16px;display:flex;align-items:center;gap:16px;margin-bottom:8px}
-  .logo{height:38px;width:auto}
-  .logo-fallback{font-family:'Manrope',sans-serif;font-weight:800;font-size:28px}
-  .logo-fallback span{color:#00ABE8}
+  .topbar{background:#fff;border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:16px;margin-bottom:8px}
+  .logo{height:42px;width:auto}
   .head-center{flex:1;text-align:center}
-  .head-center h1{font-family:'Manrope',sans-serif;font-size:21px;letter-spacing:.3px;line-height:1.1}
-  .head-center p{font-size:13px;font-weight:700;color:#4a5568;margin-top:2px}
+  .head-center h1{font-family:'Manrope',sans-serif;font-size:24px}
+  .head-center p{font-size:13px;font-weight:700;color:#5b6b7c;margin-top:2px}
   .user{font-size:13px;font-weight:700;text-align:right;line-height:1.2}
   .user small{display:block;color:#00ABE8;font-size:12px}
-  /* BARRA CATEGORIA - PLANA */
-  .catbar{background:#0B1A2E;color:#fff;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
-  .catbar .cat{font-weight:800;font-size:14px;line-height:1.2}
-  .catbar .sub{font-size:12px;color:#cbd5e1;margin-top:1px}
-  .vivo{margin-left:auto;background:#22c55e;color:#fff;padding:7px 12px;border-radius:20px;font-weight:800;font-size:12px;white-space:nowrap}
-  /* CONTROLES - UNA SOLA LINEA, MISMO ALTO */
-  .controls{background:#fff;border-radius:8px;padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-  .toggle{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800}
-  .switch{width:42px;height:22px;background:#00ABE8;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
-  .switch:after{content:'';position:absolute;right:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%}
-  .pill{background:#EDF1F4;padding:9px 10px;border-radius:6px;font-size:12px;font-weight:700;color:#0B1A2E;white-space:nowrap}
-  .btn{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer;color:#fff;white-space:nowrap}
+  .catbar{background:#0B1A2E;color:#fff;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .catbar .cat{font-weight:800;font-size:15px}
+  .catbar .sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+  .vivo{margin-left:auto;background:#22c55e;color:#fff;padding:7px 14px;border-radius:20px;font-weight:800;font-size:12px;white-space:nowrap}
+  /* CONTROLES */
+  .controls{background:#fff;border-radius:10px;padding:11px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  /* 1. SWITCH CON ICONOS */
+  .toggle{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;white-space:nowrap}
+  .toggle .manual{color:#0B1A2E}
+  .toggle .auto{color:#0B1A2E}
+  .switch{width:44px;height:24px;background:#00ABE8;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
+  .switch:after{content:'';position:absolute;right:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%}
+  .switch.manual-mode{background:#94a3b8}
+  .switch.manual-mode:after{right:auto;left:3px}
+  .pill{background:#EDF1F4;padding:9px 11px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap}
+  .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer;color:#fff;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
   .btn-guardar{background:#22c55e}
   .btn-imprimir{background:#2F3A4A}
   .btn-volver{background:#64748b}
   .btn-reset{background:#ef4444}
-  /* JUECES */
-  .jueces{background:#fff;border-radius:8px;padding:10px 14px;margin-bottom:8px}
+  /* 3. JUECES CON LUCES */
+  .jueces{background:#fff;border-radius:10px;padding:11px 14px;margin-bottom:8px}
   .jueces h3{font-size:12.5px;margin-bottom:4px}
   .jueces p{font-size:12px;color:#5b6b7c;line-height:1.4}
-  .juez-chip{display:inline-block;background:#DFF3FB;color:#0B1A2E;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-top:8px}
-  /* TABLA - CABECERA OSCURA PLANA */
-  .tabla-wrap{background:#fff;border-radius:8px;overflow:hidden}
-  table{width:100%;border-collapse:collapse;background:#fff}
-  th{background:#2F3A4A;color:#fff;padding:11px 8px;font-size:12px;text-align:center;font-weight:700}
+  .juez-chip{display:inline-flex;align-items:center;gap:7px;background:#E0F7FF;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:700;margin:7px 6px 0 0}
+  .juez-chip.esperando{background:#FEF3C7}
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .dot.verde{background:#22c55e;box-shadow:0 0 0 3px #dcfce7}
+  .dot.amarillo{background:#f59e0b;box-shadow:0 0 0 3px #fef3c7}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+  th{background:#2F3A4A;color:#fff;padding:11px 8px;font-size:12px;text-align:center}
   td{padding:11px 8px;border-bottom:1px solid #eef1f3;text-align:center;font-size:13px}
   td.nombre{text-align:left;font-weight:700}
   td.gym{text-align:left;color:#555}
-  .footer{text-align:center;font-size:11px;color:#666;margin-top:12px;line-height:1.5}
+  .footer{text-align:center;font-size:11px;color:#666;margin-top:12px;line-height:1.6}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <img src="logo.png" class="logo" alt="JudgePro" onerror="this.style.display='none';document.getElementById('logoTexto').style.display='block'">
-  <div id="logoTexto" class="logo-fallback" style="display:none">Judge<span>Pro</span></div>
-  <div class="head-center">
-    <h1>HOJA DE PUNTUACION</h1>
-    <p id="eventoNombre">MR. PRUEBA 15 - QUITO</p>
-  </div>
+  <img src="logo.png" class="logo" alt="JudgePro" onerror="this.style.display='none'">
+  <div class="head-center"><h1>HOJA DE PUNTUACION</h1><p id="eventoNombre">MR. PRUEBA 15 - QUITO</p></div>
   <div class="user">fernando.alonso<small>ADMIN</small></div>
 </div>
 
 <div class="catbar">
-  <div>
-    <div class="cat" id="categoriaNombre">MEN'S PHYSIQUE - - HASTA 80KG</div>
-    <div class="sub" id="categoriaSub">MR. PRUEBA 15 - QUITO - NOVATO</div>
-  </div>
+  <div><div class="cat" id="categoriaNombre">MEN'S PHYSIQUE - - HASTA 80KG</div><div class="sub" id="categoriaSub">MR. PRUEBA 15 - QUITO - NOVATO</div></div>
   <div class="vivo" id="vivoInfo">EN VIVO - 0 ATLETAS</div>
 </div>
 
 <div class="controls">
-  <div class="toggle"><span>MANUAL</span><div class="switch" onclick="cambiarModo()"></div><span>AUTOMÁTICO</span></div>
+  <!-- 1. MANITO IZQ / AVION DER -->
+  <div class="toggle"><span class="manual">✋ MANUAL</span><div class="switch" id="switchModo" onclick="cambiarModo()"></div><span class="auto">✈️ AUTOMÁTICO</span></div>
   <div class="pill" id="modoTexto">MODO AUTOMÁTICO</div>
-  <div class="pill">FASE: <span id="faseTexto">CATEGORÍA</span></div>
-  <div class="pill">JUECES: <span id="juecesCount">1</span></div>
-  <button class="btn btn-guardar" onclick="guardar()">GUARDAR</button>
-  <button class="btn btn-imprimir" onclick="window.print()">IMPRIMIR ACTA</button>
+  <div class="pill">FASE: CATEGORÍA</div>
+  <div class="pill">JUECES: <span id="juecesCount">2</span></div>
+  <!-- 2. ICONOS DENTRO DEL BOTON -->
+  <button class="btn btn-guardar" onclick="guardar()">💾 GUARDAR</button>
+  <button class="btn btn-imprimir" onclick="window.print()">🖨️ IMPRIMIR ACTA</button>
   <button class="btn btn-volver" onclick="volverTarimas()">VOLVER A TARIMAS</button>
   <button class="btn btn-reset" onclick="resetVotos()">RESET VOTOS</button>
 </div>
@@ -84,17 +82,13 @@
 <div class="jueces">
   <h3>JUECES CONECTADOS - MODO AUTOMÁTICO - VOTAN DESDE SU CELULAR</h3>
   <p>Los jueces votan y el acta se actualiza en vivo. Cuando terminen todos los jueces, el resultado es oficial. Si algo falla, puedes agregar los puntajes manualmente.</p>
-  <div id="listaJueces"><span class="juez-chip">J1 - CARLOS - YA VOTÓ</span></div>
+  <div id="listaJueces"></div>
 </div>
 
-<div class="tabla-wrap">
 <table>
-  <thead>
-    <tr><th>#</th><th>NRO</th><th>NOMBRES DEL ATLETA</th><th>GYM / PROVINCIA</th><th>J1</th><th>RAW</th><th>LUGAR</th><th>X</th></tr>
-  </thead>
+  <thead><tr><th>#</th><th>NRO</th><th>NOMBRES DEL ATLETA</th><th>GYM / PROVINCIA</th><th>J1</th><th>RAW</th><th>LUGAR</th><th>X</th></tr></thead>
   <tbody id="tbodyAtletas"><tr><td colspan="8">Cargando atletas...</td></tr></tbody>
 </table>
-</div>
 
 <div class="footer">Desarrollado por Fernando A. Arriaga creador y propietario. © 2026 JudgePro.<br>Todos los derechos reservados.</div>
 
@@ -102,16 +96,29 @@
 const SUPABASE_URL = "TU_SUPABASE_URL";
 const SUPABASE_KEY = "TU_SUPABASE_ANON_KEY";
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const estado = { categoria:null, atletas:[], votos:{}, modo:'AUTOMATICO' };
+const estado = { categoria:null, atletas:[], votos:{}, modo:'AUTOMATICO', jueces:[{nombre:'CARLOS', voto:true},{nombre:'JUEZ 2', voto:false}] };
+
+function dibujarJueces(){
+  document.getElementById('juecesCount').textContent = estado.jueces.length;
+  document.getElementById('listaJueces').innerHTML = estado.jueces.map((j,i)=>{
+    if(j.voto){
+      // YA VOTO: lucecita verde + check
+      return `<span class="juez-chip"><span class="dot verde"></span> J${i+1} - ${j.nombre} - ✅ YA VOTÓ</span>`;
+    } else {
+      // ESPERANDO: lucecita amarilla + reloj de arena
+      return `<span class="juez-chip esperando"><span class="dot amarillo"></span> J${i+1} - ${j.nombre} - ⏳ ESPERANDO VOTO</span>`;
+    }
+  }).join('');
+}
 async function cargarDatos(){
   const { data: tarima } = await supabase.from('tarima_actual').select('*').order('id',{ascending:false}).limit(1).single();
   if(tarima){ estado.categoria = tarima.categoria; document.getElementById('categoriaNombre').textContent = tarima.categoria || ''; document.getElementById('categoriaSub').textContent = tarima.subcategoria || document.getElementById('categoriaSub').textContent; }
-  if(!estado.categoria) return;
+  if(!estado.categoria){ dibujarJueces(); return; }
   const { data: atletas } = await supabase.from('atletas').select('*').eq('categoria', estado.categoria).order('numero',{ascending:true});
   estado.atletas = atletas || [];
   const ids = estado.atletas.map(a=>a.id);
   if(ids.length){ const { data: votos } = await supabase.from('votos').select('*').in('atleta_id', ids); estado.votos = {}; (votos||[]).forEach(v=>{ if(!estado.votos[v.atleta_id]) estado.votos[v.atleta_id]=[]; estado.votos[v.atleta_id].push(v); }); }
-  dibujar();
+  dibujar(); dibujarJueces();
 }
 function dibujar(){
   document.getElementById('vivoInfo').textContent = `EN VIVO - ${estado.atletas.length} ATLETAS`;
@@ -124,13 +131,17 @@ function dibujar(){
     return `<tr><td>${i+1}</td><td>${a.numero||''}</td><td class="nombre">${a.nombre||''}</td><td class="gym">${a.gym||a.provincia||''}</td><td>${j1===''?'—':j1}</td><td style="font-weight:800">${raw}</td><td style="font-weight:800">${i+1}</td><td><button style="background:#ef4444;color:#fff;border:0;width:26px;height:26px;border-radius:6px;cursor:pointer;font-weight:800" onclick="quitarAtleta('${a.id}')">X</button></td></tr>`;
   }).join('');
 }
-function cambiarModo(){ estado.modo = estado.modo==='AUTOMATICO' ? 'MANUAL' : 'AUTOMATICO'; document.getElementById('modoTexto').textContent = 'MODO '+estado.modo; }
+function cambiarModo(){
+  estado.modo = estado.modo==='AUTOMATICO' ? 'MANUAL' : 'AUTOMATICO';
+  document.getElementById('modoTexto').textContent = 'MODO '+estado.modo;
+  document.getElementById('switchModo').classList.toggle('manual-mode', estado.modo==='MANUAL');
+}
 function guardar(){ alert('Guardado'); cargarDatos(); }
 function volverTarimas(){ window.history.back(); }
 async function resetVotos(){ if(!confirm('¿Borrar todos los votos de esta categoría?')) return; const ids = estado.atletas.map(a=>a.id); await supabase.from('votos').delete().in('atleta_id', ids); cargarDatos(); }
 async function quitarAtleta(id){ if(confirm('¿Quitar atleta de la lista?')){ await supabase.from('atletas').delete().eq('id', id); cargarDatos(); } }
 supabase.channel('hoja-categorias').on('postgres_changes',{event:'*',schema:'public',table:'votos'},()=>cargarDatos()).on('postgres_changes',{event:'*',schema:'public',table:'tarima_actual'},()=>cargarDatos()).subscribe();
-cargarDatos(); setInterval(cargarDatos, 15000);
+dibujarJueces(); cargarDatos(); setInterval(cargarDatos, 15000);
 </script>
 </body>
 </html>

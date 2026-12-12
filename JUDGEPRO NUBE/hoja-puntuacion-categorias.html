@@ -8,158 +8,126 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',Arial,sans-serif;background:#F6F7F9;color:#0B1A2E;padding:10px}
-  /* HEADER - MANUAL DE MARCA */
-  .topbar{background:#fff;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:8px}
+  body{font-family:'Inter',Arial,sans-serif;background:#F6F7F9;color:#0B1A2E;padding:0 12px 12px;border-top:3px solid #00ABE8}
+  /* HEADER ORIGINAL - SIN ADMIN */
+  .topbar{background:#fff;padding:14px 16px 12px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #eef1f3}
   .logo{height:42px;width:auto}
-  .logo-fallback{font-family:'Manrope',sans-serif;font-weight:800;font-size:28px;line-height:1}
-  .logo-fallback span{color:#00ABE8}
   .head-center{flex:1;text-align:center}
-  .head-center h1{font-family:'Manrope',sans-serif;font-size:22px;letter-spacing:.5px}
-  .head-center p{font-size:13px;font-weight:700;color:#555}
-  .user{font-size:12px;font-weight:700;text-align:right}
-  .user small{display:block;color:#00ABE8}
-  /* BARRA CATEGORIA */
-  .catbar{background:#0B1A2E;color:#fff;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-  .catbar .cat{font-weight:800;font-size:14px}
-  .catbar .sub{font-size:12px;opacity:.85}
-  .vivo{margin-left:auto;background:#22c55e;color:#fff;padding:6px 12px;border-radius:20px;font-weight:800;font-size:12px}
-  /* CONTROLES - COLORES MANUAL */
-  .controls{background:#fff;border-radius:12px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:8px}
-  .toggle{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
-  .switch{width:44px;height:24px;background:#00ABE8;border-radius:20px;position:relative;cursor:pointer}
+  .head-center h1{font-family:'Manrope',sans-serif;font-size:30px;letter-spacing:.5px;line-height:1}
+  .head-center p{font-size:13px;font-weight:600;color:#6b7a8a;margin-top:5px;letter-spacing:1px}
+  /* BARRA CATEGORIA - BLANCA CON RAYA AZUL IZQ */
+  .catbar{background:#fff;border-radius:10px;border-left:4px solid #00ABE8;padding:12px 14px;display:flex;align-items:center;gap:10px;margin:14px 0 10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .dot{width:11px;height:11px;background:#ef4444;border-radius:50%;flex-shrink:0}
+  .catbar .cat{font-weight:800;font-size:18px;line-height:1.1}
+  .catbar .sub{font-size:12px;font-weight:700;color:#6b7a8a;margin-top:3px}
+  .vivo{margin-left:auto;background:#0B1A2E;color:#fff;padding:8px 14px;border-radius:20px;font-weight:800;font-size:12px;white-space:nowrap}
+  /* CONTROLES - BLANCO CON RAYA AZUL ARRIBA */
+  .controls{background:#fff;border-radius:10px;border-top:3px solid #00ABE8;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .toggle{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#00ABE8}
+  .toggle .off{color:#9aa8b5}
+  .switch{width:44px;height:24px;background:#00ABE8;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
   .switch:after{content:'';position:absolute;right:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%}
-  .pill{background:#eef2f5;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700}
-  .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer;color:#fff}
-  .btn-guardar{background:#22c55e}
-  .btn-imprimir{background:#2F3A4A}
-  .btn-volver{background:#64748b}
-  .btn-reset{background:#ef4444}
+  .pill{padding:9px 10px;font-size:12px;font-weight:700;white-space:nowrap;border-left:1px solid #eef1f3}
+  .pill:first-of-type{border-left:0}
+  .pill b{color:#00ABE8}
+  .btn{border:0;border-radius:20px;padding:10px 16px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+  .btn-guardar{background:#22c55e;color:#fff}
+  .btn-imprimir{background:#0B1A2E;color:#fff}
+  .btn-volver{background:#fff;color:#0B1A2E;border:1px solid #e2e8f0}
+  .btn-reset{background:#fff;color:#0B1A2E;border:1px solid #e2e8f0}
   /* JUECES */
-  .jueces{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:8px}
-  .jueces h3{font-size:13px;margin-bottom:6px}
-  .jueces p{font-size:12px;color:#555}
-  .juez-chip{display:inline-block;background:#e0f7ff;color:#0B1A2E;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;margin-top:6px}
-  /* TABLA - MISMO LAYOUT TUYO */
-  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-  th{background:#2F3A4A;color:#fff;padding:10px 8px;font-size:12px;text-align:center}
-  td{padding:10px 8px;border-bottom:1px solid #eee;text-align:center;font-size:13px}
-  td.nombre{text-align:left;font-weight:700}
-  td.gym{text-align:left;color:#555}
-  .raw{font-weight:800}
-  .lugar{font-weight:800;background:#e0f7ff;border-radius:6px}
-  .btn-x{background:#ef4444;color:#fff;border:0;width:26px;height:26px;border-radius:6px;cursor:pointer;font-weight:800}
-  .footer{text-align:center;font-size:11px;color:#666;margin-top:10px;line-height:1.5}
+  .jueces{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .jueces h3{font-size:12.5px;margin-bottom:10px}
+  .juez-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2e8f0;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
+  .juez-chip .ok{color:#22c55e}
+  /* TABLA - CABECERA OSCURA */
+  table{width:100%;border-collapse:collapse;background:#fff}
+  th{background:#0B1A2E;color:#fff;padding:11px 8px;font-size:12px;text-align:center}
+  td{padding:12px 8px;border-bottom:1px solid #eef1f3;text-align:center}
+  .pill-input{background:#F1F4F6;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px;width:100%;font-size:13px;font-weight:700;text-align:center;color:#0B1A2E;font-family:'Inter',sans-serif}
+  .pill-input.nombre{text-align:left;font-weight:700}
+  .pill-raw{background:#0B1A2E;color:#fff;border-radius:10px;padding:10px;font-weight:800;font-size:14px}
+  .pill-lugar{background:#00ABE8;color:#fff;border-radius:10px;padding:10px;font-weight:800;font-size:16px}
+  .btn-x{background:#ef4444;color:#fff;border:0;width:28px;height:28px;border-radius:6px;cursor:pointer;font-weight:800}
+  .footer{text-align:center;font-size:12px;color:#6b7a8a;margin-top:16px;line-height:1.7}
+  .footer b{color:#6b7a8a}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <img src="logo.png" class="logo" alt="JudgePro" onerror="this.style.display='none';document.getElementById('logoTexto').style.display='block'">
-  <div id="logoTexto" class="logo-fallback" style="display:none">Judge<span>Pro</span></div>
+  <img src="logo.png" class="logo" alt="JudgePro" onerror="this.style.display='none'">
   <div class="head-center">
     <h1>HOJA DE PUNTUACION</h1>
     <p id="eventoNombre">MR. PRUEBA 15 - QUITO</p>
   </div>
-  <div class="user">fernando.alonso<small>ADMIN</small></div>
 </div>
 
 <div class="catbar">
+  <div class="dot"></div>
   <div>
     <div class="cat" id="categoriaNombre">MEN'S PHYSIQUE - - HASTA 80KG</div>
     <div class="sub" id="categoriaSub">MR. PRUEBA 15 - QUITO - NOVATO</div>
   </div>
-  <div class="vivo" id="vivoInfo">EN VIVO - 0 ATLETAS</div>
+  <div class="vivo" id="vivoInfo">● EN VIVO - 0 ATLETAS</div>
 </div>
 
 <div class="controls">
-  <div class="toggle"><span>MANUAL</span><div class="switch" onclick="cambiarModo()"></div><span>AUTOMÁTICO</span></div>
-  <div class="pill" id="modoTexto">MODO AUTOMÁTICO</div>
-  <div class="pill">FASE: <span id="faseTexto">CATEGORÍA</span></div>
+  <div class="toggle"><span class="off">👋 MANUAL</span><div class="switch" onclick="cambiarModo()"></div><span>✈️ AUTOMÁTICO</span></div>
+  <div class="pill">✈️ MODO <b id="modoTexto">AUTOMÁTICO</b></div>
+  <div class="pill">🏆 FASE: CATEGORÍA</div>
   <div class="pill">JUECES: <span id="juecesCount">1</span></div>
-  <button class="btn btn-guardar" onclick="guardar()">GUARDAR</button>
+  <button class="btn btn-guardar" onclick="guardar()">💾 GUARDAR</button>
   <button class="btn btn-imprimir" onclick="window.print()">IMPRIMIR ACTA</button>
-  <button class="btn btn-volver" onclick="volverTarimas()">VOLVER A TARIMAS</button>
+  <button class="btn btn-volver" onclick="volverTarimas()">📋 VOLVER A TARIMAS</button>
   <button class="btn btn-reset" onclick="resetVotos()">RESET VOTOS</button>
 </div>
 
 <div class="jueces">
-  <h3>JUECES CONECTADOS - MODO AUTOMÁTICO - VOTAN DESDE SU CELULAR</h3>
-  <p>Los jueces votan y el acta se actualiza en vivo. Cuando terminen todos los jueces, el resultado es oficial. Si algo falla, puedes agregar los puntajes manualmente.</p>
-  <div id="listaJueces"><span class="juez-chip">J1 - CARLOS - YA VOTÓ</span></div>
+  <h3>👤 JUECES CONECTADOS - MODO AUTOMÁTICO - VOTAN DESDE SU CELULAR</h3>
+  <div id="listaJueces"><span class="juez-chip">🟢 J1 - CARLOS - <span class="ok">✅ YA VOTÓ</span></span></div>
 </div>
 
 <table>
-  <thead>
-    <tr><th>#</th><th>NRO</th><th>NOMBRES DEL ATLETA</th><th>GYM / PROVINCIA</th><th>J1</th><th>RAW</th><th>LUGAR</th><th>X</th></tr>
-  </thead>
+  <thead><tr><th>#</th><th>NRO</th><th>NOMBRES DEL ATLETA</th><th>GYM / PROVINCIA</th><th>J1</th><th>RAW</th><th>LUGAR</th><th></th></tr></thead>
   <tbody id="tbodyAtletas"><tr><td colspan="8">Cargando atletas...</td></tr></tbody>
 </table>
 
-<div class="footer">Desarrollado por Fernando A. Arriaga creador y propietario. © 2026 JudgePro.<br>Todos los derechos reservados.</div>
+<div class="footer">Desarrollado por <b>Fernando A. Arriaga</b> creador y propietario.<br>© 2026 JudgePro - Todos los derechos reservados<br>Contacto: 0987144752 - alzarriaga593@gmail.com</div>
 
 <script>
-// ============ CONFIG ÚNICA ============
 const SUPABASE_URL = "TU_SUPABASE_URL";
 const SUPABASE_KEY = "TU_SUPABASE_ANON_KEY";
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const estado = { categoria:null, atletas:[], votos:{}, modo:'AUTOMATICO' };
-
 async function cargarDatos(){
-  // 1. Tarima actual - usa TU tabla real, no adivinada
-  // Si tu tabla se llama distinto, aquí es el único lugar donde se cambia
   const { data: tarima } = await supabase.from('tarima_actual').select('*').order('id',{ascending:false}).limit(1).single();
-  if(tarima){
-    estado.categoria = tarima.categoria;
-    document.getElementById('categoriaNombre').textContent = tarima.categoria || '';
-    document.getElementById('categoriaSub').textContent = tarima.subcategoria || document.getElementById('categoriaSub').textContent;
-  }
+  if(tarima){ estado.categoria = tarima.categoria; document.getElementById('categoriaNombre').textContent = tarima.categoria || ''; document.getElementById('categoriaSub').textContent = tarima.subcategoria || document.getElementById('categoriaSub').textContent; }
   if(!estado.categoria) return;
   const { data: atletas } = await supabase.from('atletas').select('*').eq('categoria', estado.categoria).order('numero',{ascending:true});
   estado.atletas = atletas || [];
   const ids = estado.atletas.map(a=>a.id);
-  if(ids.length){
-    const { data: votos } = await supabase.from('votos').select('*').in('atleta_id', ids);
-    estado.votos = {};
-    (votos||[]).forEach(v=>{ if(!estado.votos[v.atleta_id]) estado.votos[v.atleta_id]=[]; estado.votos[v.atleta_id].push(v); });
-  }
+  if(ids.length){ const { data: votos } = await supabase.from('votos').select('*').in('atleta_id', ids); estado.votos = {}; (votos||[]).forEach(v=>{ if(!estado.votos[v.atleta_id]) estado.votos[v.atleta_id]=[]; estado.votos[v.atleta_id].push(v); }); }
   dibujar();
 }
-
 function dibujar(){
-  document.getElementById('vivoInfo').textContent = `EN VIVO - ${estado.atletas.length} ATLETAS`;
+  document.getElementById('vivoInfo').textContent = `● EN VIVO - ${estado.atletas.length} ATLETAS`;
   const tbody = document.getElementById('tbodyAtletas');
   if(!estado.atletas.length){ tbody.innerHTML = `<tr><td colspan="8">Sin atletas en esta categoría</td></tr>`; return; }
   tbody.innerHTML = estado.atletas.map((a,i)=>{
     const vs = estado.votos[a.id] || [];
     const j1 = vs.find(v=>v.juez==1)?.puntaje ?? '';
-    const raw = vs.reduce((s,v)=>s+Number(v.puntaje||0),0).toFixed(1);
-    return `<tr><td>${i+1}</td><td>${a.numero||''}</td><td class="nombre">${a.nombre||''}</td><td class="gym">${a.gym||a.provincia||''}</td><td>${j1===''?'—':j1}</td><td class="raw">${raw}</td><td class="lugar">${i+1}</td><td><button class="btn-x" onclick="quitarAtleta('${a.id}')">X</button></td></tr>`;
+    const raw = vs.reduce((s,v)=>s+Number(v.puntaje||0),0);
+    return `<tr><td><div class="pill-input">${i+1}</div></td><td><div class="pill-input">${a.numero||''}</div></td><td><div class="pill-input nombre">${a.nombre||''}</div></td><td><div class="pill-input">${a.gym||a.provincia||''}</div></td><td><div class="pill-input">${j1===''?'1':j1}</div></td><td><div class="pill-raw">${raw||1}</div></td><td><div class="pill-lugar">${i+1}</div></td><td><button class="btn-x" onclick="quitarAtleta('${a.id}')">X</button></td></tr>`;
   }).join('');
 }
-
-function cambiarModo(){
-  estado.modo = estado.modo==='AUTOMATICO' ? 'MANUAL' : 'AUTOMATICO';
-  document.getElementById('modoTexto').textContent = 'MODO '+estado.modo;
-}
+function cambiarModo(){ estado.modo = estado.modo==='AUTOMATICO' ? 'MANUAL' : 'AUTOMATICO'; document.getElementById('modoTexto').textContent = estado.modo; }
 function guardar(){ alert('Guardado'); cargarDatos(); }
 function volverTarimas(){ window.history.back(); }
-async function resetVotos(){
-  if(!confirm('¿Borrar todos los votos de esta categoría?')) return;
-  const ids = estado.atletas.map(a=>a.id);
-  await supabase.from('votos').delete().in('atleta_id', ids);
-  cargarDatos();
-}
+async function resetVotos(){ if(!confirm('¿Borrar todos los votos de esta categoría?')) return; const ids = estado.atletas.map(a=>a.id); await supabase.from('votos').delete().in('atleta_id', ids); cargarDatos(); }
 async function quitarAtleta(id){ if(confirm('¿Quitar atleta de la lista?')){ await supabase.from('atletas').delete().eq('id', id); cargarDatos(); } }
-
-supabase.channel('hoja-categorias')
-  .on('postgres_changes',{event:'*',schema:'public',table:'votos'},()=>cargarDatos())
-  .on('postgres_changes',{event:'*',schema:'public',table:'tarima_actual'},()=>cargarDatos())
-  .subscribe();
-
-cargarDatos();
-setInterval(cargarDatos, 15000);
+supabase.channel('hoja-categorias').on('postgres_changes',{event:'*',schema:'public',table:'votos'},()=>cargarDatos()).on('postgres_changes',{event:'*',schema:'public',table:'tarima_actual'},()=>cargarDatos()).subscribe();
+cargarDatos(); setInterval(cargarDatos, 15000);
 </script>
 </body>
 </html>

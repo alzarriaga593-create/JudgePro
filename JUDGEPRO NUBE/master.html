@@ -689,7 +689,7 @@ async function cargarVotosJueces_NUBE(){
     if(!data || !data.length){ votos = {}; render(); return; }
     let nuevoVotos = {};
     data.forEach(v=>{
-      if(baseCid && _baseCompId(v.competencia_id) !== baseCid) return;
+      //if(baseCid && _baseCompId(v.competencia_id) !== baseCid) return;
       var catGuardada = _normClave(v.categoria_id || '');
       if(claveNorm && catGuardada && catGuardada !== claveNorm){
         var esAbs = claveNorm.indexOf('ABSOLUTO')>=0 && catGuardada.indexOf('ABSOLUTO')>=0;

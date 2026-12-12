@@ -390,11 +390,13 @@ async function enviarVotos(){
   var claveCompleta = ((tarimaActual.modalidad||'')+'-'+(tarimaActual.categoria||'')+'-'+(tarimaActual.division||'')+'-'+(tarimaActual.nivel||'')).toUpperCase();
   let votos = [];
   inputs.forEach(i=>{ 
-    if(i.value) votos.push({ competencia_id: miComp, categoria_id: claveCompleta, ronda: miRonda, atleta_num: String(i.getAttribute('data-num')), juez_num: parseInt(juez), lugar: parseInt(i.value), puntaje: parseInt(i.value) }); 
+    if(i.value) votos.push({tarima_id: tarimaActual.id, fase: faseActual, competencia_id: miComp, categoria_id: claveCompleta, ronda: miRonda, atleta_num: String(i.getAttribute('data-num')), juez_num: parseInt(juez), lugar: parseInt(i.value), puntaje: parseInt(i.value) }); 
   });
   if(!votos.length){ alert('Pon al menos un lugar'); return; }
-  await sb.from('votos').delete().eq('competencia_id', miComp).eq('categoria_id', claveCompleta).eq('juez_num', parseInt(juez));
-  const { error } = await sb.from('votos').insert(votos);
+  var faseActual = (tarimaActual && tarimaActual.fase) || 'CATEGORIA';
+  var tablaVotos = (String(faseActual).toUpperCase().indexOf('ABSOLUTO') >= 0) ? 'votos_absoluto' : 'votos_categoria';
+  await sb.from(tablaVotos).delete().eq('competencia_id', miComp).eq('categoria_id', claveCompleta).eq('juez_num', parseInt(juez));
+  const { error } = await sb.from(tablaVotos).insert(votos);
   if(error){ document.getElementById('estado2').innerText = 'ERROR: '+error.message; return; }
   votosEnviados = true;
   document.getElementById('estado2').innerText = '✅ VOTACIÓN ENVIADA. Ya llegó al Master.';

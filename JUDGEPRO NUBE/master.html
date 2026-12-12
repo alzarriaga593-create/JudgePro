@@ -691,7 +691,7 @@ async function cargarVotosJueces_NUBE(){
     data.forEach(v=>{
       //if(baseCid && _baseCompId(v.competencia_id) !== baseCid) return;
       var catGuardada = _normClave(v.categoria_id || '');
-      if(claveNorm && catGuardada && catGuardada !== claveNorm){
+      if(claveNorm && catGuardada && catGuardada.indexOf(claveNorm)<0){
         var esAbs = claveNorm.indexOf('ABSOLUTO')>=0 && catGuardada.indexOf('ABSOLUTO')>=0;
         if(!esAbs) return;
         var modNorm = _normClave(mod);

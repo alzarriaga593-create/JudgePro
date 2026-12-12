@@ -288,6 +288,7 @@ async function cargarTarima(forzar){
   const { data } = await sb.from('tarima_activa').select('*').order('updated_at', {ascending:false}).limit(1);
   if(!data || !data.length) return;
   const nueva = data[0];
+  if((nueva.categoria||'').toUpperCase()==='ABSOLUTO') return;
   const hash = JSON.stringify(nueva.atletas||[]) + '|' + (nueva.categoria||'') + '|' + (nueva.division||'') + '|' + (nueva.modalidad||'') + '|' + (nueva.nivel||'') + '|' + (nueva.nombre_tarima||'') + '|' + (nueva.competencia_id||'');
   aplicarTarima(hash, nueva, false, forzar);
 }

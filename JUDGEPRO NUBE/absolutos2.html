@@ -103,6 +103,20 @@ function getCompId(){
     return '';
   }catch(e){ return ''; }
 }
+function guardarPorCompAbs(clave, valor){
+  try{
+    var id = getCompId();
+    localStorage.setItem(clave, valor);
+    if(id){ localStorage.setItem(clave + '__' + id, valor); }
+  }catch(e){}
+}
+function leerPorCompAbs(clave){
+  try{
+    var id = getCompId();
+    if(id){ var v = localStorage.getItem(clave + '__' + id); if(v) return v; }
+    return localStorage.getItem(clave);
+  }catch(e){ return null; }
+}
 function leerAbsolutos(){
   var id=getCompId(), arr=[];
   var ver=function(txt){ try{ var a=JSON.parse(txt||'[]'); if(Array.isArray(a)) a.forEach(function(x){ var key=(x.tarimaKey||'')+'|'+(x.nombre||'').toUpperCase().trim(); if(!arr.some(function(y){ return ((y.tarimaKey||'')+'|'+(y.nombre||'').toUpperCase().trim())===key; })) arr.push(x); }); }catch(e){} };
@@ -173,12 +187,10 @@ async function mandarATarima(mod){
   if(!confirm('¿Mandar a competir?\n\n'+mod+' ABSOLUTO\n'+atletas.length+' atletas\n\nSe abrirá la hoja de ABSOLUTO.')) return;
   try{
     var id=getCompId();
-    localStorage.setItem('bw_absoluto_activo_modalidad', mod);
-    if(id) localStorage.setItem('bw_absoluto_activo_modalidad__'+id, mod);
+    guardarPorCompAbs('bw_absoluto_activo_modalidad', mod);
     var tarima = { modalidad: mod, categoria: 'ABSOLUTO',fase: 'ABSOLUTO', division: '', nivel: '', categoria_id: mod + '-ABSOLUTO', atletas: atletas, actualizado: Date.now() };
-    localStorage.setItem('tarima_activa', JSON.stringify(tarima));
-    localStorage.setItem('bw_tarima_activa', JSON.stringify(tarima));
-    if(id){ localStorage.setItem('tarima_activa__'+id, JSON.stringify(tarima)); localStorage.setItem('bw_tarima_activa__'+id, JSON.stringify(tarima)); }
+    guardarPorCompAbs('tarima_absoluto', JSON.stringify(tarima));
+    guardarPorCompAbs('bw_tarima_absoluto', JSON.stringify(tarima));
     var est=leerEstados();
     Object.keys(est).forEach(function(k){ if(est[k]==='en_vivo') est[k]='competida'; });
     est[mod]='en_vivo';

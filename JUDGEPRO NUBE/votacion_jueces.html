@@ -233,8 +233,13 @@ async function leerFase(){
   return faseActual;
 }
 // Respaldo cada 3 seg por si falla el realtime
-setInterval(async ()=>{ const antes = faseActual; await leerFase(); if(faseActual !== antes){ if(typeof cargarTarimaActual === 'function') cargarTarimaActual(); } }, 3000);
-}
+setInterval(async ()=>{
+  const antes = faseActual;
+  await leerFase();
+  if(faseActual !== antes){
+    if(typeof cargarTarimaActual === 'function') cargarTarimaActual();
+  }
+}, 3000);
 function aplicarTarima(hash, nueva, esAbsoluto, forzar){
   if(hash === ultimoHash && !forzar) return;
   if(!forzar){

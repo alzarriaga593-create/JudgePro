@@ -800,7 +800,6 @@ setInterval(cargarSolicitudesPendientes, 2000);
 cargarVotosJueces_NUBE();
 cargarJuecesActa_NUBE();
 cargarSolicitudesPendientes();
-publicarTarimaNUBE();
 _sb.channel('votos-vivo')
   .on('postgres_changes', {event:'*', schema:'public', table:'votos'}, ()=>{ cargarVotosJueces_NUBE(); })
   .on('postgres_changes', {event:'*', schema:'public', table:'jueces_solicitudes'}, ()=>{ cargarJuecesActa_NUBE(); cargarSolicitudesPendientes(); })
@@ -849,5 +848,10 @@ async function syncTarimaActivaDesdeNUBE(){
 setInterval(syncTarimaActivaDesdeNUBE, 3000);
 syncTarimaActivaDesdeNUBE();
 </script>
+  async function syncTarimaActivaDesdeNUBE(){
+  // lee de tarima_activa filtrando por competencia_id
+  // si cambió, cambia atletas, votos y los inputs
+}
+setInterval(syncTarimaActivaDesdeNUBE, 3000);
 </body>
 </html>

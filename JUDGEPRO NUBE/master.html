@@ -797,7 +797,6 @@ async function publicarTarimaNUBE(){
 setInterval(cargarVotosJueces_NUBE, 1500);
 setInterval(cargarJuecesActa_NUBE, 3000);
 setInterval(cargarSolicitudesPendientes, 2000);
-setInterval(publicarTarimaNUBE, 3000);
 cargarVotosJueces_NUBE();
 cargarJuecesActa_NUBE();
 cargarSolicitudesPendientes();
@@ -810,5 +809,45 @@ _sb.channel('votos-vivo')
 <script>
 </script>
 <script src="parche_auto.js"></script>
+  <script>
+// === PARCHE SOLIDO: PUNTUACION lee tarima de NUBE, no de localStorage ===
+async function syncTarimaActivaDesdeNUBE(){
+  try{
+    var cid = _compId();
+    if(!cid) return;
+    var res = await _sb.from('tarima_activa').select('*').eq('competencia_id', cid).order('updated_at',{ascending:false}).limit(1).single();
+    if(res.error || !res.data) return;
+    var nube = res.data;
+    var claveNube = (nube.modalidad||'')+'|'+(nube.categoria||'')+'|'+(nube.division||'')+'|'+(nube.nivel||'');
+    var claveLocal = tarimaActiva ? (tarimaActiva.modalidad||'')+'|'+(tarimaActiva.categoria||'')+'|'+(tarimaActiva.division||'')+'|'+(tarimaActiva.nivel||'') : '';
+    if(claveNube === claveLocal) return; // ya es la misma, no tocar
+
+    // Cambió la tarima en ADMIN -> cambiar PUNTUACION sola
+    tarimaActiva = {
+      id: nube.id,
+      modalidad: nube.modalidad,
+      categoria: nube.categoria,
+      division: nube.division,
+      nivel: nube.nivel,
+      nombreTarima: nube.nombre_tarima,
+      atletas: nube.atletas || [],
+      fase: 'CATEGORIA',
+      competencia_id: cid
+    };
+    guardarPorCompMaster('bw_tarima_activa', JSON.stringify(tarimaActiva));
+    atletas = (nube.atletas||[]).map(function(a){ return {num:a.num, nombre:a.nombre, gym:a.gym}; });
+    votos = {};
+    document.getElementById('modalidad').value = nube.modalidad||'';
+    document.getElementById('categoria').value = nube.categoria||'';
+    document.getElementById('division').value = nube.division||'';
+    document.getElementById('nivel').value = nube.nivel||'';
+    save(); render(); cargarVotosJueces_NUBE();
+    console.log('✅ Tarima actualizada desde NUBE:', claveNube);
+  }catch(e){ console.log('sync tarima:', e.message); }
+}
+// Que se revise sola cada 3 segundos
+setInterval(syncTarimaActivaDesdeNUBE, 3000);
+syncTarimaActivaDesdeNUBE();
+</script>
 </body>
 </html>

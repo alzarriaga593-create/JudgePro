@@ -695,16 +695,13 @@ async function cargarVotosJueces_NUBE(){
     if(!data || !data.length){ votos = {}; render(); return; }
     let nuevoVotos = {};
     data.forEach(v=>{
-      //if(baseCid && _baseCompId(v.competencia_id) !== baseCid) return;
-      var catGuardada = _normClave(v.categoria_id || '');
-      if(claveNorm && catGuardada && catGuardada.indexOf(claveNorm)<0){
-        var esAbs = claveNorm.indexOf('ABSOLUTO')>=0 && catGuardada.indexOf('ABSOLUTO')>=0;
-        if(!esAbs) return;
-        var modNorm = _normClave(mod);
-        if(modNorm && catGuardada.indexOf(modNorm)<0) return;
-      }
-      let miIdx = atletas.findIndex(x=> String(x.num) == String(v.atleta_num));
-      if(miIdx>=0){
+    var esAbs = claveNorm.indexOf('ABSOLUTO')>=0 && catGuardada.indexOf('ABSOLUTO')>=0;
+    if(!esAbs) return;
+    var modNorm = _normClave(mod);
+    if(modNorm && catGuardada.indexOf(modNorm)<0) return;
+   }
+    let miIdx = atletas.findIndex(x=> parseInt(String(x.num)) === parseInt(String(v.atleta_num)));
+    if(miIdx>=0){
         var valor = v.puntaje;
         if(valor===undefined || valor===null || valor==='') valor = v['puntuación'];
         if(valor===undefined || valor===null || valor==='') valor = v.lugar;

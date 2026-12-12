@@ -285,19 +285,31 @@ async function cargarTarima(forzar){
   if(faseActual==='ABSOLUTO'){
     const { data } = await sb.from('tarima_absoluto_activa').select('*').eq('id',1).single();
     if(!data || !data.atletas || !data.atletas.length) return;
-    const nueva = { atletas: data.atletas, modalidad: data.modalidad, categoria: 'ABSOLUTO', division: '', nivel: '', nombre_tarima: 'ABSOLUTO', competencia_id: data.competencia_id || ('ABSOLUTO_' + (data.modalidad||'')) };
+    const nueva = { 
+      id: data.id || 999999, // FIX: ABSOLUTO sí necesita id
+      atletas: data.atletas, modalidad: data.modalidad, categoria: 'ABSOLUTO', 
+      division: '', nivel: '', nombre_tarima: 'ABSOLUTO', 
+      competencia_id: data.competencia_id || ('ABSOLUTO_' + (data.modalidad||'')) 
+    };
     const hash = JSON.stringify(nueva.atletas) + '|ABSOLUTO|' + (nueva.modalidad||'') + '|' + (nueva.competencia_id||'');
     aplicarTarima(hash, nueva, true, forzar);
     return;
   }
-  const { data } = await sb.from('tarima_activa').select('*').order('updated_at', {ascending:false}).limit(1);
+  // FIX SOLIDO: filtrar por competencia_id, no agarrar la última de todas
+  let q = sb.from('tarima_activa').select('*').order('updated_at', {ascending:false}).limit(1);
+  if(miComp && miComp !== 'GENERAL'){
+    q = sb.from('tarima_activa').select('*').eq('competencia_id', miComp).order('updated_at', {ascending:false}).limit(1);
+  }
+  const { data } = await q;
   if(!data || !data.length) return;
   const nueva = data[0];
   if((nueva.categoria||'').toUpperCase()==='ABSOLUTO') return;
+  // FIX: asegurar que tenga id para que el voto no quede huérfano
+  if(!nueva.id){ console.log('Tarima sin id, no voto'); return; }
   const hash = JSON.stringify(nueva.atletas||[]) + '|' + (nueva.categoria||'') + '|' + (nueva.division||'') + '|' + (nueva.modalidad||'') + '|' + (nueva.nivel||'') + '|' + (nueva.nombre_tarima||'') + '|' + (nueva.competencia_id||'');
   aplicarTarima(hash, nueva, false, forzar);
 }
-function soloNumeros(input){
+  function soloNumeros(input){
   votosEnviados = false;
   var limpio = input.value.replace(/[^0-9]/g,'');
   if(limpio !== input.value) input.value = limpio;

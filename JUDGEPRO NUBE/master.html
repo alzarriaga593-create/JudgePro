@@ -669,7 +669,10 @@ function _dedupeJueces(arr){
 }
 async function cargarVotosJueces_NUBE(){
   if(getModoActual()==='MANUAL') return;
-  try{
+  try{ 
+    var _normClave = window._normClave || function(s){ return (s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); };
+    var _compId = window._compId || function(){ return (window.tarimaActiva && window.tarimaActiva.competencia_id) || localStorage.getItem('competencia_id') || ''; };
+    var _baseCompId = window._baseCompId || function(s){ return (s||'').split('__')[0]; };
     var cid = _compId();
     var mod = (tarimaActiva && tarimaActiva.modalidad) || document.getElementById('modalidad').value || '';
     var cat = (tarimaActiva && tarimaActiva.categoria) || document.getElementById('categoria').value || '';

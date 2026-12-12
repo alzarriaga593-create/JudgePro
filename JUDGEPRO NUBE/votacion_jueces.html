@@ -224,26 +224,14 @@ async function actualizarJuez(){
   document.getElementById('estado').innerText = 'Actualizado. Ya puedes pedir acceso de nuevo.';
 }
 async function leerFase(){
-  try{
-    const { data } = await sb.from('modo_votacion').select('*').eq('id',1).single();
-    if(data && data.modo) faseActual = data.modo;
-  }catch(e){}
+  faseActual = 'CATEGORIA';
   var aviso = document.getElementById('avisoFase');
   if(aviso){
-    if(faseActual==='ABSOLUTO'){ aviso.innerText = '🏆 FASE: ABSOLUTO'; aviso.className = 'absoluto'; }
-    else { aviso.innerText = '🥇 FASE: CATEGORÍA'; aviso.className = ''; }
+    aviso.innerText = '🥉 FASE: CATEGORÍA';
+    aviso.className = '';
   }
   return faseActual;
-  // AUTO: si el MASTER cambia el FASE, el JUEZ cambia solo sin F5
-sb.channel('modo-cambios')
-  .on('postgres_changes', {event:'UPDATE', schema:'public', table:'modo_votacion'}, async (payload)=>{
-    if(payload.new && payload.new.modo){
-      faseActual = payload.new.modo;
-      await leerFase();
-      if(typeof cargarTarimaActual === 'function') cargarTarimaActual();
-      if(typeof render === 'function') render();
-    }
-  }).subscribe();
+}
 // Respaldo cada 3 seg por si falla el realtime
 setInterval(async ()=>{ const antes = faseActual; await leerFase(); if(faseActual !== antes){ if(typeof cargarTarimaActual === 'function') cargarTarimaActual(); } }, 3000);
 }

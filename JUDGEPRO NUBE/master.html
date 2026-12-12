@@ -689,7 +689,7 @@ async function cargarVotosJueces_NUBE(){
     var esAbsoluto = String(claveNorm || '').indexOf('ABSOLUTO') >= 0;
     var tablaVotos = esAbsoluto ? 'votos_absoluto' : 'votos_categoria';
     var q = _sb.from(tablaVotos).select('*');
-    //if(window.tarimaActiva && window.tarimaActiva.id) q = q.eq('tarima_id', window.tarimaActiva.id);
+    if(tarimaActiva && tarimaActiva.id) q = q.eq('tarima_id', tarimaActiva.id);
     const { data, error } = await q;
     if(error){ console.log('Votos NUBE error:', error.message); return; }
     if(!data || !data.length){ votos = {}; render(); return; }

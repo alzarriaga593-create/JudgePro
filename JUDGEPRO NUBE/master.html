@@ -270,17 +270,11 @@ function getFechaEventoActa(){
   return new Date().toISOString().slice(0,10);
 }
 let faseActual = 'CATEGORIA';
-async function leerFase(){
-  const { data } = await sb.from('modo_votacion').select('modo').eq('id', 1).maybeSingle();
-  if(data && data.modo){
-    faseActual = data.modo;
-    const el = document.getElementById('textoFaseMaster');
-    if(el) el.textContent = faseActual === 'ABSOLUTO' ? '🏆 FASE: ABSOLUTO' : '🥉 FASE: CATEGORÍA';
-  }
+function leerFase(){
+  faseActual = 'CATEGORIA';
+  const el = document.getElementById('textoFaseMaster');
+  if(el) el.textContent = '🥉 FASE: CATEGORÍA';
 }
-sb.channel('modo-cambios').on('postgres_changes', {event:'*', schema:'public', table:'modo_votacion'}, (payload)=>{
-  if(payload.new && payload.new.modo){ faseActual = payload.new.modo; leerFase(); }
-}).subscribe();
 leerFase();
 function getModoActual(){ let m=localStorage.getItem('judgepro_modo_competencia'); if(m) return m; try{ let cfg=JSON.parse(localStorage.getItem('easy_competencia')||'{}'); if(cfg.modo) return cfg.modo; }catch(e){} return 'MANUAL'; }
 function aplicarModoUI(){ let modo=getModoActual(); let esAuto=(modo==='AUTOMATICO'); let sw=document.getElementById('switchModoMaster'); if(sw) sw.checked=esAuto; let txt=document.getElementById('textoModoMaster'); if(txt) txt.innerHTML=esAuto?'✈️ MODO <span>AUTOMÁTICO</span>':'MODO MANUAL'; let lm=document.getElementById('labelManualMaster'); let la=document.getElementById('labelAutoMaster'); if(lm) lm.style.color=esAuto?'#9CA3AF':'#0B1A2E'; if(la) la.style.color=esAuto?'#00ABE8':'#9CA3AF'; let t=document.getElementById('tituloPanelJueces'); if(t) t.innerText=esAuto?'👨‍⚖️ JUECES CONECTADOS - MODO AUTOMÁTICO - VOTAN DESDE SU CELULAR':'👨‍⚖️ JUECES - MODO MANUAL - CONFIGURACIÓN RÁPIDA'; }
@@ -478,9 +472,9 @@ function encerarFranjaRoja(){ document.getElementById('evento').value=''; docume
 function actualizarHeaderMaster(){
   try{
     if(MASTER_ENCERADO){ encerarFranjaRoja(); return; }
-    const cfg=JSON.parse(localStorage.getItem('easy_competencia')||'{}');
-    let nombre=(cfg.nombre||document.getElementById('evento').value||'MR QUITO').toUpperCase();
-    let lugar=(cfg.lugar||cfg.ciudad||document.getElementById('lugar').value||'QUITO').toUpperCase();
+    const cfg=JSON.parse(leerPorCompMaster('easy_competencia')||'{}');
+    let nombre=(cfg.nombre||document.getElementById('evento').value||'').toUpperCase();
+    let lugar=(cfg.lugar||cfg.ciudad||document.getElementById('lugar').value||'').toUpperCase();
     let hayTarima = !!tarimaActiva;
     let modalidad = hayTarima ? (document.getElementById('modalidad').value||'').toUpperCase() : '';
     let categoria = hayTarima ? (document.getElementById('categoria').value||'').toUpperCase() : '';

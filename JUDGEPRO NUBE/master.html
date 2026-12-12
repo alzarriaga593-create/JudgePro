@@ -808,20 +808,22 @@ _sb.channel('votos-vivo')
 <script>
 </script>
 <script src="parche_auto.js"></script>
-  <script>
-// === PARCHE SOLIDO: PUNTUACION lee tarima de NUBE, no de localStorage ===
+<script>
+<script>
+// === PARCHE V2 - MASTER 2 SOLO LEE, SIN SALTAR ===
+let _ultimoHashTarimaNUBE = '';
 async function syncTarimaActivaDesdeNUBE(){
   try{
     var cid = _compId();
     if(!cid) return;
-    var res = await _sb.from('tarima_activa').select('*').eq('competencia_id', cid).order('updated_at',{ascending:false}).limit(1).single();
-    if(res.error || !res.data) return;
-    var nube = res.data;
-    var claveNube = (nube.modalidad||'')+'|'+(nube.categoria||'')+'|'+(nube.division||'')+'|'+(nube.nivel||'');
-    var claveLocal = tarimaActiva ? (tarimaActiva.modalidad||'')+'|'+(tarimaActiva.categoria||'')+'|'+(tarimaActiva.division||'')+'|'+(tarimaActiva.nivel||'') : '';
-    if(claveNube === claveLocal) return; // ya es la misma, no tocar
+    // FIX: usar limit(1) no single(), para que no falle si hay 2 filas
+    var res = await _sb.from('tarima_activa').select('*').eq('competencia_id', cid).order('updated_at',{ascending:false}).limit(1);
+    if(res.error || !res.data || !res.data.length) return;
+    var nube = res.data[0];
+    var hash = (nube.modalidad||'')+'|'+(nube.categoria||'')+'|'+(nube.division||'')+'|'+(nube.nivel||'')+'|'+JSON.stringify(nube.atletas||[]);
+    if(hash === _ultimoHashTarimaNUBE) return; // MISMA tarima, NO tocar nada, NO render, NO saltar
+    _ultimoHashTarimaNUBE = hash;
 
-    // Cambió la tarima en ADMIN -> cambiar PUNTUACION sola
     tarimaActiva = {
       id: nube.id,
       modalidad: nube.modalidad,
@@ -836,22 +838,19 @@ async function syncTarimaActivaDesdeNUBE(){
     guardarPorCompMaster('bw_tarima_activa', JSON.stringify(tarimaActiva));
     atletas = (nube.atletas||[]).map(function(a){ return {num:a.num, nombre:a.nombre, gym:a.gym}; });
     votos = {};
-    document.getElementById('modalidad').value = nube.modalidad||'';
-    document.getElementById('categoria').value = nube.categoria||'';
-    document.getElementById('division').value = nube.division||'';
-    document.getElementById('nivel').value = nube.nivel||'';
-    save(); render(); cargarVotosJueces_NUBE();
-    console.log('✅ Tarima actualizada desde NUBE:', claveNube);
-  }catch(e){ console.log('sync tarima:', e.message); }
+    // Solo actualizar los inputs, sin save() para no volver a publicar
+    if(document.getElementById('modalidad')) document.getElementById('modalidad').value = nube.modalidad||'';
+    if(document.getElementById('categoria')) document.getElementById('categoria').value = nube.categoria||'';
+    if(document.getElementById('division')) document.getElementById('division').value = nube.division||'';
+    if(document.getElementById('nivel')) document.getElementById('nivel').value = nube.nivel||'';
+    actualizarHeaderMaster();
+    render();
+    cargarVotosJueces_NUBE();
+    console.log('✅ Tarima nueva desde NUBE:', nube.categoria, nube.division);
+  }catch(e){ console.log('sync tarima V2:', e.message); }
 }
-// Que se revise sola cada 3 segundos
 setInterval(syncTarimaActivaDesdeNUBE, 3000);
 syncTarimaActivaDesdeNUBE();
 </script>
-  async function syncTarimaActivaDesdeNUBE(){
-  // lee de tarima_activa filtrando por competencia_id
-  // si cambió, cambia atletas, votos y los inputs
-}
-setInterval(syncTarimaActivaDesdeNUBE, 3000);
 </body>
 </html>

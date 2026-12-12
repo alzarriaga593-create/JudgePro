@@ -199,7 +199,34 @@ function mostrarVista(v){ vistaActual=v; document.getElementById('tabMod').class
 function detectarNivel(t){ if(t.nivel) return t.nivel.toUpperCase(); let txt=`${t.nombreTarima} ${t.modalidad} ${t.categoria} ${t.division}`.toUpperCase(); if(txt.includes('NOVATO')) return 'NOVATO'; if(txt.includes('CLASIFICADO')) return 'CLASIFICADO'; return 'OPEN'; }
 function detectarSubOrden(t){ let txt=`${t.categoria} ${t.division} ${t.modalidad}`.toUpperCase(); if(txt.includes('INFANTIL')) return 1; if(txt.includes('CAPACIDAD')||txt.includes('SILLA')||txt.includes('DISCAPAC')) return 2; if(txt.includes('CADETE')) return 3; if(txt.includes('SUB JUNIOR')) return 4; if(txt.includes('JUNIOR')) return 5; if(txt.includes('MASTER')) return 6; if(txt.includes('SENIOR')) return 7; return 8; }
 function rearmar(){ atletas=JSON.parse(leerPorCompCat('bw_pesaje')||'[]'); if(atletas.length===0){ alert('No hay atletas en pesaje.html'); return; } let grupos={}; atletas.forEach(a=>{ let modalidad=a.modalidad||'SIN MODALIDAD'; let categoria=a.categoria||'SIN CATEGORIA'; let division=a.division||'SIN DIVISION'; let nivel=(a.nivel||'SIN NIVEL').toUpperCase(); let key=`${modalidad} || ${categoria} || ${division} || ${nivel}`; if(!grupos[key]) grupos[key]={modalidad,categoria,division,nivel,atletas:[]}; grupos[key].atletas.push(a); }); tarimas=Object.values(grupos).map((g,i)=>{ let t={id:Date.now()+i,nombreTarima:`${g.modalidad} - ${g.categoria} - ${g.division} - ${g.nivel}`,modalidad:g.modalidad,categoria:g.categoria,division:g.division,nivel:g.nivel,atletas:g.atletas}; t.masterKey=getMasterKey(t); return t; }); window.tarimas=tarimas; t.fase='CATEGORIA';guardarPorCompCat('bw_tarimas',JSON.stringify(tarimas)); render(); }
-function competirTarima(id){ let t=tarimas.find(x=>x.id===id); if(!t) return; t.masterKey=getMasterKey(t); guardarPorCompCat('bw_tarima_activa',JSON.stringify(t)); guardarPorCompCat('bw_atletas_competencia',JSON.stringify(t.atletas)); guardarPorCompCat('afpp_atl',JSON.stringify(t.atletas)); guardarPorCompCat('afpp_vot',JSON.stringify({})); try{ localStorage.removeItem('bw_master_encerado'); var _cid=getCompIdCat(); if(_cid) localStorage.removeItem('bw_master_encerado__'+_cid); }catch(e){} let masters=getMasters(); masters[t.masterKey]={masterKey:t.masterKey,modalidad:t.modalidad,categoria:t.categoria,division:t.division,nivel:t.nivel,nombreTarima:t.nombreTarima,atletas:t.atletas,votos:{},numJ:3,estado:'EN_VIVO',creada:new Date().toISOString()}; guardarPorCompCat('bw_masters',JSON.stringify(masters)); alert(`TARIMA ACTIVADA:\n${t.nombreTarima}\n${t.atletas.length} atletas\n\nSe abrirá la hoja de esta categoría.`); location.href='master.html'; }
+async function competirTarima(id){
+  let t = tarimas.find(x=>x.id===id);
+  if(!t) return;
+  if(!confirm('¿Activar esta tarima en vivo?')) return;
+
+  // 1. Lee el nombre del evento desde Configuración en Supabase
+  let nombreEvento = '';
+  const { data: cfg } = await supabase.from('configuracion').select('*').limit(1).maybeSingle();
+  if(cfg){
+    nombreEvento = cfg.nombre_evento || cfg.evento || cfg.nombre || '';
+  }
+
+  // 2. Borra la tarima anterior
+  await supabase.from('tarima_actual').delete().neq('id', 0);
+
+  // 3. Guarda la nueva con el nombre que puso el organizador
+  const { error } = await supabase.from('tarima_actual').insert([{
+    categoria: t.nombreTarima + ' - ' + t.modalidad + ' - ' + t.categoria + ' - ' + t.division,
+    evento: nombreEvento, // <-- Aquí ya no va fijo, viene de Configuración
+    modo: 'AUTOMATICO',
+    fase: 'CATEGORIA',
+    estado: 'EN_VIVO',
+    tarima_id: t.id
+  }]);
+
+  if(error){ alert('Error: ' + error.message); return; }
+  window.location.href = 'hoja-puntuacion-categorias.html';
+}
 function verMasterTarima(id){ let t=tarimas.find(x=>x.id===id); if(!t) return; t.masterKey=getMasterKey(t); guardarPorCompCat('bw_tarima_activa',JSON.stringify(t)); try{ localStorage.removeItem('bw_master_encerado'); var _cid2=getCompIdCat(); if(_cid2) localStorage.removeItem('bw_master_encerado__'+_cid2); }catch(e){} location.href='master.html'; }
 function borrarTarima(id){ if(!confirm('¿Borrar esta tarima? Su MASTER guardada NO se borra, queda como respaldo.')) return; tarimas=tarimas.filter(t=>t.id!==id); window.tarimas=tarimas; guardarYSincronizar(); }
 function agregarAtletaTarima(id){ let t=tarimas.find(x=>x.id===id); if(!t) return; let fuera=atletas.filter(a=>!t.atletas.some(x=>String(x.cedula||x.nombre)===String(a.cedula||a.nombre))); let lista=fuera.length?fuera.map((a,i)=>`${i+1}. ${a.numero||''} ${a.nombre} - ${a.modalidad} ${a.categoria}`).join('\n'):'(No hay atletas fuera de esta tarima en Pesaje)'; let op=prompt(`AGREGAR ATLETA A:\n${t.nombreTarima}\n\nElige un número de la lista:\n${lista}\n\nO escribe 0 para crear uno nuevo manual:`); if(op===null) return; op=parseInt(op); if(op===0){ let num=prompt('NÚMERO del atleta:')||''; let nom=prompt('NOMBRE COMPLETO:'); if(!nom) return; let gym=prompt('GYM:')||''; let nuevo={id:Date.now(),numero:num,nombre:nom.toUpperCase(),gym:gym.toUpperCase(),modalidad:t.modalidad,categoria:t.categoria,division:t.division,nivel:t.nivel,peso:'',talla:''}; t.atletas.push(nuevo); atletas.push(nuevo); guardarPorCompCat('bw_pesaje',JSON.stringify(atletas)); } else if(op>=1 && op<=fuera.length){ t.atletas.push(fuera[op-1]); } else { alert('Opción no válida'); return; } guardarYSincronizar(); }

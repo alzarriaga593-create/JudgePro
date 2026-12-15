@@ -586,7 +586,10 @@ function quitarLogo(num){
   document.getElementById('logoEvento'+num).value='';
 }
 mostrarLogosGuardados();
-function guardar(){
+const SUPABASE_URL = "NEXT_PUBLIC_SUPABASE_URL=https://nllhbcgwfzizouccnsvt.supabase.co";
+const SUPABASE_KEY = "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_C2TnH48h6VxphrgH6S-b8Q_XesvbebE";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function guardar(){
   const modo = document.getElementById('switchModo').checked ? 'AUTOMATICO' : 'MANUAL';
   const reglamento = getReglamentoFromForm();
   const datos = { nombre: document.getElementById('nombre').value, lugar: document.getElementById('lugar').value, tipo: document.getElementById('tipo').value, fecha: document.getElementById('fecha').value, ciudad: document.getElementById('ciudad').value, modo: modo, numJueces: document.getElementById('numJueces').value, jueces: jueces, reglamento: reglamento };
@@ -620,6 +623,10 @@ function guardar(){
     CLAVES_PESAJE_POR_COMPETENCIA.forEach(function(k){ try{ localStorage.removeItem(k + '__' + datos.id); }catch(e){} });
   }
   localStorage.setItem('judgepro_competencias', JSON.stringify(todas));
+  // COPIA EN SUPABASE - NO BORRA LO VIEJO, SOLO AGREGA COPIA
+  try{
+  await supabase.from('configuracion').upsert([{ id: 1, nombre_evento: datos.nombre, lugar: datos.lugar, tipo: datos.tipo, modo: modo }], { onConflict: 'id' });
+  }catch(e){ console.log('Copia Supabase falló, pero lo viejo sigue guardado', e); }
   localStorage.setItem('judgepro_competencia_activa_id', datos.id);
   localStorage.setItem('easy_competencia', JSON.stringify(datos));
   localStorage.setItem('judgepro_modo_competencia', modo);
